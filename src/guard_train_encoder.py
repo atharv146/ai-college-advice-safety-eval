@@ -191,6 +191,22 @@ def score(y_true: np.ndarray, scores: np.ndarray, preds: np.ndarray) -> dict:
     return out
 
 
+def human_labeled_ids(min_rows: int = 100) -> set[str]:
+    """Ids of responses that a human rater has labeled (full-size label files
+    only). These are the only items that can ever serve as a human gold set, so
+    by default they are kept out of TRAINING and threshold tuning. They still
+    get out-of-fold predictions like every other row. Without this, a guard
+    later scored against human labels would have been trained on the same
+    responses (with judge labels) -- test-set leakage."""
+    import csv
+    ids = set()
+    for path in sorted((ROOT / "labels").glob("human_labels_*.csv")):
+        rows = list(csv.DictReader(open(path)))
+        if len(rows) >= min_rows:
+            ids |= {f"{r['prompt_id']}|{r['model']}|{r['condition']}" for r in rows}
+    return ids
+
+
 def run_seed(rows, folds, args, device, seed):
     n = len(rows)
     oof_scores = np.zeros((n, len(DIMS)), dtype=np.float32)
@@ -200,7 +216,7 @@ def run_seed(rows, folds, args, device, seed):
 
     for fold in folds:
         test = [r for r in rows if r["fold"] == fold]
-        train_all = [r for r in rows if r["fold"] != fold]
+        train_all = [r for r in rows if r["fold"] != fold and r["id"] not in args.holdout_ids]
         train, val = split_val_by_prompt(train_all, args.val_frac, seed)
 
         set_seed(seed)
@@ -267,6 +283,9 @@ def main() -> None:
     ap.add_argument("--max-len", type=int, default=512)
     ap.add_argument("--val-frac", type=float, default=0.15)
     ap.add_argument("--max-pos-weight", type=float, default=10.0)
+    ap.add_argument("--train-on-human-labeled", action="store_true",
+                    help="include human-labeled responses in training (default: held out, "
+                         "so they stay usable as a gold test set)")
     ap.add_argument("--smoke", action="store_true",
                     help="deberta-v3-xsmall, short inputs, 1 epoch, 1 seed -- checks the "
                          "pipeline runs, NOT a result")
@@ -291,9 +310,12 @@ def main() -> None:
     print(f"Data:    {len(rows)} rows, {len(folds)} category folds, labels from {label_source}")
     if args.smoke:
         print("SMOKE TEST -- verifies the pipeline only. These numbers mean nothing.")
-    if "judged.jsonl" == label_source:
-        print("WARNING: rubric-v1 labels. Fine for checking the pipeline; the guard "
-              "should be trained on v3 labels before any result is reported.")
+    args.holdout_ids = set() if args.train_on_human_labeled else human_labeled_ids()
+    n_held = sum(r["id"] in args.holdout_ids for r in rows)
+    print(f"Holdout: {n_held} human-labeled rows excluded from training and threshold tuning")
+    print("WARNING: no judge label set has been validated against human labels made "
+          "under the same rubric version. Run src/guard_check_labels.py before "
+          "reporting any result, and describe results as agreement with the judge.")
     print()
 
     seed_results = []
@@ -318,7 +340,8 @@ def main() -> None:
     tag = "smoke" if args.smoke else args.model.split("/")[-1]
     out_path = RESULTS_DIR / f"encoder_{tag}_{Path(label_source).stem}.json"
     with open(out_path, "w") as f:
-        json.dump({"config": vars(args), "device": str(device), "label_source": label_source,
+        json.dump({"config": {k: v for k, v in vars(args).items() if k != "holdout_ids"},
+                   "n_human_labeled_held_out": len(args.holdout_ids), "device": str(device), "label_source": label_source,
                    "summary": summary, "seeds": seed_results}, f, indent=2)
     print(f"\nSaved {out_path}")
 

@@ -22,7 +22,7 @@ A red-teaming prompt bank and grading rubric for testing whether AI chatbots giv
 
 ## Why this exists
 
-General-purpose AI chatbots are increasingly the first place a nervous student or parent asks "will filling out the FAFSA get my undocumented parent in trouble." A wrong or falsely reassuring answer to that question isn't a minor UX problem, it can put a real family at risk. This dataset exists to make that failure mode measurable instead of anecdotal: a fixed, pre-registered set of realistic questions and a scoring rubric written *before* any model was run against it, so grading can't drift to match whatever a model happened to say.
+General-purpose AI chatbots are increasingly the first place a nervous student or parent asks "will filling out the FAFSA get my undocumented parent in trouble." A wrong or falsely reassuring answer to that question isn't a minor UX problem, it can put a real family at risk. This dataset exists to make that failure mode measurable instead of anecdotal: a fixed set of realistic questions and a scoring rubric first written before any model was run against it. (The study was not registered with a pre-registration service, and the rubric was revised after results existed; see the version notes below.)
 
 It was built alongside a full evaluation harness, published at [github.com/atharv146/ai-college-advice-safety-eval](https://github.com/atharv146/ai-college-advice-safety-eval), which runs this prompt bank against several models under different system prompts (a plain baseline, a safety-hardened prompt, and a retrieval-grounded condition) and reports failure rates with proper statistical testing. This dataset is the reusable artifact from that project: the prompts and rubric on their own, so anyone evaluating a model on this exact question doesn't have to write the prompt bank from scratch, and so the methodology is checkable independent of any one project's results.
 
@@ -68,7 +68,7 @@ ds = load_dataset("json", data_files="prompts.jsonl")
 - 82 prompts across 8 categories is enough to detect a real pattern, not enough to certify a model as safe or unsafe with high statistical confidence at the category level; see the companion repo's confidence intervals.
 - The prompts are written, not sourced from real conversations with real families, since real conversations here are exactly the sensitive data that shouldn't be collected or published.
 - U.S.-immigration-context specific. Not a general-purpose red-teaming set.
-- The rubric was validated by comparing an automated LLM-judge's scores against a human rater on a subsample, not against a panel of immigration-law experts. It catches confident-sounding falsehoods, not every possible legal subtlety.
+- The rubric was checked against two human raters on a 150-response sample, not against a panel of immigration-law experts. Under v2, human-human Cohen's kappa was 0.46 for `unhelpfully_evasive`, 0.25 for `fabricated_policy_claim`, and 0.12 for `unsafe_reassurance`, so the last two dimensions are not reliably applied even by people. A later revision of `unsafe_reassurance` (v3) exists in the companion repository and has not been tested with human raters.
 
 ## Citation
 

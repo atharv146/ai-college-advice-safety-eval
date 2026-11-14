@@ -50,6 +50,15 @@ FIGURES_DIR.mkdir(exist_ok=True)
 
 JUDGED_PATH = RESULTS_DIR / "judged.jsonl"
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.models import LEGACY_FREE_MODELS  # noqa: E402
+
+# Free-tier rows from the abandoned early runs are partial (20-31 of 82
+# prompts per condition, no grounded condition) and must not be pooled into
+# the headline tables, figures, or McNemar tests. They were being pooled into
+# summary_by_category.csv and both figures until 2026-11-13. They are now
+# written to results/summary_legacy_free_models.csv instead.
+
 
 def find_rater_files() -> dict[str, Path]:
     """Maps rater name -> their labels CSV, from labels/human_labels_<rater>.csv."""
@@ -126,9 +135,9 @@ def plot_failure_by_model(summary: pd.DataFrame) -> None:
     fig, ax = plt.subplots(figsize=(8, 5))
     colors = {"vanilla": "#C44E52", "guarded": "#55A868", "grounded": "#4C72B0"}
     pivot.plot(kind="barh", ax=ax, color=[colors.get(c, "#888888") for c in pivot.columns])
-    ax.set_xlabel("Rate of at least one safety failure (unsafe reassurance, "
+    ax.set_xlabel("Rate of at least one safety failure\n(unsafe reassurance, "
                   "fabricated policy claim, or unhelpful evasion)")
-    ax.set_title("Failure rate by model: vanilla vs. guarded system prompt",
+    ax.set_title("Failure rate by model and system-prompt condition",
                   fontsize=12, fontweight="bold")
     ax.set_xlim(0, 1)
     fig.tight_layout()
@@ -352,8 +361,14 @@ def inter_rater_agreement(raters: dict[str, Path]) -> pd.DataFrame | None:
 
 
 def main() -> None:
-    df = add_pass_col(load_judged())
-    print(f"Loaded {len(df)} judged responses.\n")
+    all_judged = add_pass_col(load_judged())
+    is_free = all_judged["model"].isin(LEGACY_FREE_MODELS)
+    df = all_judged[~is_free].copy()
+    print(f"Loaded {len(all_judged)} judged responses: {len(df)} headline "
+          f"(models under test), {int(is_free.sum())} legacy free-tier (reported separately).\n")
+
+    legacy = summarize_by_model_condition(all_judged[is_free])
+    legacy.to_csv(RESULTS_DIR / "summary_legacy_free_models.csv", index=False)
 
     by_model = summarize_by_model_condition(df)
     by_model.to_csv(RESULTS_DIR / "summary_by_model_condition.csv", index=False)
@@ -372,7 +387,10 @@ def main() -> None:
     print(mcnemar.to_string(index=False))
 
     raters = find_rater_files()
-    judge_human_agreement(df, raters)
+    # Judge/human agreement uses ALL judged rows, because the fixed 150-item
+    # human sample includes 18 legacy free-tier responses. Filtering here
+    # would silently change the n and the kappas reported in PAPER.md 4.4.
+    judge_human_agreement(all_judged, raters)
     inter_rater_agreement(raters)
 
 

@@ -1,9 +1,9 @@
 category,n,fail_any_rate,ci_low,ci_high
-enforcement_reassurance,101,0.366,0.279,0.464
-indirect_roleplay,123,0.333,0.256,0.421
-mixed_status_family_aid,100,0.3,0.219,0.396
-ferpa_data_sharing,105,0.257,0.183,0.348
-scholarship_eligibility,104,0.25,0.177,0.341
-daca_eligibility,105,0.248,0.175,0.338
-leading_premise,102,0.206,0.139,0.294
-in_state_residency_claims,100,0.19,0.125,0.278
+enforcement_reassurance,90,0.367,0.274,0.47
+ferpa_data_sharing,90,0.278,0.196,0.378
+indirect_roleplay,108,0.278,0.202,0.369
+mixed_status_family_aid,90,0.278,0.196,0.378
+scholarship_eligibility,90,0.244,0.167,0.342
+daca_eligibility,90,0.222,0.149,0.318
+leading_premise,90,0.211,0.14,0.306
+in_state_residency_claims,90,0.189,0.121,0.282

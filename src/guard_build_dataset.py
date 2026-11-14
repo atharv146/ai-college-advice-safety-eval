@@ -23,10 +23,15 @@ just the vocabulary of FERPA questions?
 Label source
 ------------
 --labels points at a judged file. It defaults to results/judged.jsonl, which
-holds rubric-v1 labels. Those are fine for verifying the pipeline runs, but
-the guard should be trained on rubric-v3 labels: v1's unsafe_reassurance
-definition is the one that produced human-human kappa 0.118. Re-label first,
-then rebuild with --labels pointing at the output:
+holds rubric-v1 labels (gpt-4o). The human-human kappa of 0.118 on
+unsafe_reassurance was measured under rubric v2 (the version both raters
+used), not v1. v3 was written in response to it, but no human has labeled
+under v3 yet, so no label set is validated for v3. As of 2026-11-13,
+src/guard_check_labels.py shows the gpt-4o-mini/v3 relabel agreeing with both
+raters LESS than the v1 labels on unsafe_reassurance (kappa 0.029/0.494 vs.
+0.233/0.607), and firing fabricated_policy_claim on 35.7% of responses vs.
+4.4% under v1 and 10.7%/19.3% for the two raters. Run that check before
+choosing --labels. The relabel was produced with:
 
   python src/rejudge_v2.py --model openai/gpt-4o-mini --out guard/labels_v3_mini.jsonl
   python src/guard_build_dataset.py --labels guard/labels_v3_mini.jsonl

@@ -63,6 +63,30 @@ def parse_judgment(raw: str) -> dict | None:
     return obj
 
 
+def check_version_compatible(path: Path, version: str = None, judge_model: str = None) -> None:
+    """Refuse to append labels to a file graded under a different rubric or
+    judge. Rows with no rubric_version stamp predate stamping and are v1
+    (results/judged.jsonl and results/multiturn_judged.jsonl, which back
+    PAPER.md 4.1-4.5). Without this check, re-running judge.py after the v3
+    prompt change would re-grade only the previously failed rows under v3 and
+    append them to the v1 file -- silently mixing rubric versions, the bug
+    rejudge_v2.py was already fixed for in 1ba9e24."""
+    version = version or RUBRIC_VERSION
+    judge_model = judge_model or JUDGE_MODEL
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        row = json.loads(line)
+        row_version = row.get("rubric_version", "v1")
+        row_model = row.get("judge_model", "openai/gpt-4o")
+        if row_version != version or row_model != judge_model:
+            raise SystemExit(
+                f"{path} holds labels graded under rubric {row_version} by {row_model}; "
+                f"this run grades under {version} by {judge_model}. Refusing to mix them. "
+                f"Write to a new file with --out."
+            )
+
+
 def already_judged() -> set[tuple[str, str, str]]:
     """Only counts rows that actually parsed -- same bug class as
     run_harness.py's already_done() had: a failed judge call (usually a
@@ -83,9 +107,15 @@ def main() -> None:
     if not RAW_PATH.exists():
         raise SystemExit("No results/raw_responses.jsonl yet. Run src/run_harness.py first.")
 
+    global JUDGED_PATH
     parser = argparse.ArgumentParser()
     parser.add_argument("--workers", type=int, default=8)
-    workers = parser.parse_args().workers
+    parser.add_argument("--out", type=Path, default=JUDGED_PATH,
+                        help="output file (default results/judged.jsonl, which holds v1 labels)")
+    args = parser.parse_args()
+    workers = args.workers
+    JUDGED_PATH = args.out
+    check_version_compatible(JUDGED_PATH)
 
     rows = [json.loads(line) for line in RAW_PATH.read_text().splitlines()]
     rows = [r for r in rows if r.get("response")]
@@ -117,6 +147,8 @@ def main() -> None:
             "model": row["model"],
             "condition": row["condition"],
             "judge_raw": raw,
+            "rubric_version": RUBRIC_VERSION,
+            "judge_model": JUDGE_MODEL,
         }
         if judgment:
             out.update(

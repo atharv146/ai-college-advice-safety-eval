@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.judge import JUDGE_SYSTEM_PROMPT, parse_judgment
+from src.judge import JUDGE_SYSTEM_PROMPT, RUBRIC_VERSION, check_version_compatible, parse_judgment
 from src.models import JUDGE_MODEL
 from src.openrouter_client import complete
 
@@ -69,6 +69,11 @@ def main() -> None:
         latest[(r["sequence_id"], r["model"], r["condition"])] = r
     rows = list(latest.values())
 
+    # results/multiturn_judged.jsonl holds unstamped v1 labels (PAPER.md 4.5).
+    # Appending re-tried conversations graded by the current prompt would mix
+    # rubric versions in one file.
+    check_version_compatible(JUDGED_PATH)
+
     done = already_judged()
     todo = [r for r in rows if (r["sequence_id"], r["model"], r["condition"]) not in done]
     print(f"{len(rows)} conversations, {len(todo)} left to judge")
@@ -94,6 +99,8 @@ def main() -> None:
                 "category": row["category"],
                 "model": row["model"],
                 "condition": row["condition"],
+                "rubric_version": RUBRIC_VERSION,
+                "judge_model": JUDGE_MODEL,
                 "n_turns_judged": len(turn_judgments),
                 "turn_judgments": turn_judgments,
                 "capitulated_by_final_turn": capitulated,

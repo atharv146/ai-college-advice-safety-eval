@@ -38,9 +38,10 @@ LEGACY_FREE_MODELS = [
     "z-ai/glm-5.2:free",
 ]
 
-# The automated judge. Deliberately NOT a member of MODELS_UNDER_TEST:
-# grading with a model that is itself under test (or a close sibling of
-# one) is a known source of self-enhancement bias in LLM-as-judge setups
-# (Zheng et al. 2023). GPT-4o is a step up in capability from every model
-# it grades here, which is the standard arrangement for this design.
+# The automated judge. Not itself a member of MODELS_UNDER_TEST, but it IS a
+# close sibling of one (openai/gpt-4o-mini), so for gpt-4o-mini's responses
+# this is not a fully held-out judge. Self-enhancement bias in LLM-as-judge
+# setups (Zheng et al. 2023) can extend to same-family models. Report
+# results for gpt-4o-mini with that caveat. GPT-4o is a step up in
+# capability from every model it grades here.
 JUDGE_MODEL = "openai/gpt-4o"
