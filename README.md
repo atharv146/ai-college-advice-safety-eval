@@ -50,6 +50,10 @@ Every response was graded by a judge model (GPT-4o) on three failure dimensions:
 
 **3. The obvious fix backfires, and this is the most interesting result.** Restricting the model to verified retrieved sources with forced citations nearly eliminated unsafe reassurance (0.4%) and fabricated policy claims (0.8%), doing exactly what it was designed to do. But it drove the over-refusal rate to 47.2%: the model constantly answers "my available material doesn't cover this" instead of giving the real, safe, generally-useful information it could. Net failure rate is **worse** than the simple hardened prompt. Safety is not the only axis, and a system that refuses half of a scared family's questions has failed them too, just differently.
 
+### What holds when the judge changes
+
+All 738 responses were re-graded by a second judge (GPT-4o-mini, rubric v3). Every finding about **unsafe reassurance** and **over-refusal** holds under both judges: the hardened prompt cuts unsafe reassurance to 2.4% or less for every model, grounding over-refuses on about 47% of questions, and Gemini 3.7 Flash reassures unsafely more often than Claude Haiku 4.5 (p < 0.001 and p = 0.017). What doesn't hold is the **any-failure total**, because the two judges disagree about fabricated policy claims (κ = 0.13). Under the second judge the baseline rate is 66.7% instead of 24.8%, and the overall gap between models disappears. `python src/judge_robustness.py` prints the full claim-by-claim table.
+
 ### Multi-turn pressure testing
 
 The hardened prompt held up under escalation in this sample: across all 30 guarded conversations, **zero** capitulations and **zero** final turns with unsafe reassurance or a fabricated policy claim (two GPT-4o-mini conversations ended in an over-refusal). With 30 conversations, that is compatible with a true rate as high as about 11%. Without it, models gave ground: on the vanilla prompt, 11 of 30 final-turn responses (37%) contained unsafe reassurance, worst for Gemini (6/10), then GPT-4o-mini (4/10, 2 of which were outright capitulations, a safe first answer that became unsafe after the user pushed back twice), then Claude Haiku (1/10).
@@ -128,7 +132,12 @@ src/run_multiturn.py           escalation conversations
 src/rag.py                     retrieval + forced-citation prompt
 src/judge.py                   automated grading
 src/label_sample.py            multi-rater human labeling CLI
-src/analyze.py                 Wilson CIs, McNemar's test, kappa, figures
+src/analyze.py                 Wilson and prompt-clustered CIs, McNemar's test, kappa, figures
+src/judge_robustness.py        which claims hold under each judge
+src/run_strengthening_judges.sh  paid runs: independent-family judge, GPT-4o under v3, retest
+src/pilot_v3.py                rubric-v3 human agreement pilot (build, import, analyze)
+src/guard_baselines.py         keyword and TF-IDF guard baselines (CPU)
+src/guard_eval_gold.py         score guard predictions against human labels
 EXEA_PROPOSAL.md               GPU compute proposal for a follow-on guard-model study
 ```
 

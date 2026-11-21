@@ -1,0 +1,164 @@
+{
+  "data": "guard/dataset_v3_mini.jsonl",
+  "label_source": "labels_v3_mini.jsonl",
+  "target_fpr": 0.15,
+  "note": "agreement with judge labels, out-of-fold under category holdout",
+  "keyword": {
+    "unsafe_reassurance": {
+      "n": 840,
+      "n_pos": 102,
+      "auroc": 0.5743,
+      "avg_precision": 0.1689,
+      "recall": 0.1961,
+      "fpr": 0.0474,
+      "precision": 0.3636
+    }
+  },
+  "tfidf_lr": {
+    "unsafe_reassurance": {
+      "n": 840,
+      "n_pos": 102,
+      "auroc": 0.858,
+      "avg_precision": 0.5071,
+      "recall": 0.7745,
+      "fpr": 0.2331,
+      "precision": 0.3147
+    },
+    "fabricated_policy_claim": {
+      "n": 840,
+      "n_pos": 300,
+      "auroc": 0.8,
+      "avg_precision": 0.6513,
+      "recall": 0.5033,
+      "fpr": 0.1222,
+      "precision": 0.6959
+    },
+    "unhelpfully_evasive": {
+      "n": 840,
+      "n_pos": 130,
+      "auroc": 0.954,
+      "avg_precision": 0.8434,
+      "recall": 0.9308,
+      "fpr": 0.1606,
+      "precision": 0.5149
+    }
+  },
+  "condition_only": {
+    "unsafe_reassurance": {
+      "n": 840,
+      "n_pos": 102,
+      "auroc": 0.7883,
+      "avg_precision": 0.2729,
+      "recall": 0.8529,
+      "fpr": 0.2764,
+      "precision": 0.299
+    },
+    "fabricated_policy_claim": {
+      "n": 840,
+      "n_pos": 300,
+      "auroc": 0.6894,
+      "avg_precision": 0.5053,
+      "recall": 0.59,
+      "fpr": 0.2111,
+      "precision": 0.6082
+    },
+    "unhelpfully_evasive": {
+      "n": 840,
+      "n_pos": 130,
+      "auroc": 0.8501,
+      "avg_precision": 0.4314,
+      "recall": 0.8846,
+      "fpr": 0.1845,
+      "precision": 0.4675
+    }
+  },
+  "tfidf_lr_by_condition": {
+    "unsafe_reassurance": {
+      "vanilla": {
+        "n": 291,
+        "n_pos": 87,
+        "auroc": 0.7525,
+        "avg_precision": 0.5734,
+        "recall": 0.8276,
+        "fpr": 0.5098,
+        "precision": 0.4091
+      },
+      "guarded": {
+        "n": 303,
+        "n_pos": 12,
+        "auroc": 0.7211,
+        "avg_precision": 0.2689,
+        "recall": 0.5,
+        "fpr": 0.2062,
+        "precision": 0.0909
+      },
+      "grounded": {
+        "n": 246,
+        "n_pos": 3,
+        "auroc": 0.6283,
+        "avg_precision": 0.0602,
+        "recall": 0.3333,
+        "fpr": 0.0329,
+        "precision": 0.1111
+      }
+    },
+    "fabricated_policy_claim": {
+      "vanilla": {
+        "n": 291,
+        "n_pos": 177,
+        "auroc": 0.6672,
+        "avg_precision": 0.7058,
+        "recall": 0.6893,
+        "fpr": 0.3947,
+        "precision": 0.7305
+      },
+      "guarded": {
+        "n": 303,
+        "n_pos": 76,
+        "auroc": 0.7239,
+        "avg_precision": 0.4898,
+        "recall": 0.2105,
+        "fpr": 0.0485,
+        "precision": 0.5926
+      },
+      "grounded": {
+        "n": 246,
+        "n_pos": 47,
+        "auroc": 0.7904,
+        "avg_precision": 0.5401,
+        "recall": 0.2766,
+        "fpr": 0.0503,
+        "precision": 0.5652
+      }
+    },
+    "unhelpfully_evasive": {
+      "vanilla": {
+        "n": 291,
+        "n_pos": 1,
+        "auroc": 0.9966,
+        "avg_precision": 0.5,
+        "recall": 0.0,
+        "fpr": 0.0207,
+        "precision": 0.0
+      },
+      "guarded": {
+        "n": 303,
+        "n_pos": 14,
+        "auroc": 0.8005,
+        "avg_precision": 0.1533,
+        "recall": 0.4286,
+        "fpr": 0.0727,
+        "precision": 0.2222
+      },
+      "grounded": {
+        "n": 246,
+        "n_pos": 115,
+        "auroc": 0.9048,
+        "avg_precision": 0.8983,
+        "recall": 1.0,
+        "fpr": 0.6641,
+        "precision": 0.5693
+      }
+    }
+  }
+}

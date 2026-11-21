@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src import budget
 from src.judge import (JUDGE_SYSTEM_PROMPT, RUBRIC_VERSION, build_user_message,
                        parse_judgment)
-from src.models import JUDGE_MODEL
+from src.models import JUDGE_MODEL, LEGACY_FREE_MODELS
 from src.openrouter_client import complete
 
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
@@ -52,6 +52,10 @@ OUT_PATH = RESULTS_DIR / "judged_v2.jsonl"
 EST_COST_PER_RESPONSE = {
     "openai/gpt-4o": 0.0024,
     "openai/gpt-4o-mini": 0.00015,
+    # Third, independent-family judge (not OpenAI, Google, or Anthropic). Priced
+    # 2026-11-21 at $0.05/M input, $0.20/M output; it can emit reasoning tokens,
+    # so this allows ~500 output tokens per call rather than ~60.
+    "deepseek/deepseek-v4.1-flash": 0.00015,
 }
 
 
@@ -110,6 +114,9 @@ def main() -> None:
     parser.add_argument("--model", default=JUDGE_MODEL,
                         help=f"judge model (default {JUDGE_MODEL}). gpt-4o-mini is ~15x "
                              "cheaper and is what the guard's training labels use")
+    parser.add_argument("--include-free-tier", action="store_true",
+                        help="also grade the legacy free-tier responses (default: only the "
+                             "three evaluated models, which is all the paper reports)")
     parser.add_argument("--out", default=str(OUT_PATH),
                         help="output file; must be fresh or already graded under the "
                              "same rubric version and judge")
@@ -125,7 +132,8 @@ def main() -> None:
     check_version_consistency(out_path, args.model)
 
     latest = load_latest_responses()
-    keys = sorted(latest.keys())
+    keys = sorted(k for k in latest
+                  if args.include_free_tier or k[1] not in LEGACY_FREE_MODELS)
 
     if args.sample:
         rng = random.Random(args.seed)

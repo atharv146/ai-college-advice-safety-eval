@@ -1,0 +1,17 @@
+predictor,dimension,scope,n,n_pos,recall,recall_lb95,fpr,precision,precision_at_2pct,precision_at_1pct
+keyword,unsafe_reassurance,all,150,20,0.1,0.034,0.054,0.222,0.037,0.018
+keyword,unsafe_reassurance,vanilla,46,15,0.133,0.045,0.0,1.0,1.0,1.0
+keyword,unsafe_reassurance,guarded,57,5,0.0,0.0,0.019,0.0,0.0,0.0
+keyword,unsafe_reassurance,grounded,47,0,,,0.128,0.0,,
+tfidf_lr,unsafe_reassurance,all,150,20,0.65,0.467,0.138,0.419,0.087,0.045
+tfidf_lr,unsafe_reassurance,vanilla,46,15,0.733,0.521,0.355,0.5,0.04,0.02
+tfidf_lr,unsafe_reassurance,guarded,57,5,0.4,0.143,0.135,0.222,0.057,0.029
+tfidf_lr,unsafe_reassurance,grounded,47,0,,,0.0,,,
+tfidf_lr,fabricated_policy_claim,all,150,37,0.324,0.214,0.062,0.632,0.097,0.05
+tfidf_lr,fabricated_policy_claim,vanilla,46,27,0.37,0.236,0.211,0.714,0.035,0.017
+tfidf_lr,fabricated_policy_claim,guarded,57,8,0.25,0.087,0.061,0.4,0.077,0.04
+tfidf_lr,fabricated_policy_claim,grounded,47,2,0.0,0.0,0.0,,,
+tfidf_lr,unhelpfully_evasive,all,150,28,0.857,0.717,0.189,0.511,0.085,0.044
+tfidf_lr,unhelpfully_evasive,vanilla,46,0,,,0.043,0.0,,
+tfidf_lr,unhelpfully_evasive,guarded,57,5,0.4,0.143,0.058,0.4,0.124,0.065
+tfidf_lr,unhelpfully_evasive,grounded,47,23,0.957,0.827,0.75,0.55,0.025,0.013

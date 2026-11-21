@@ -1,0 +1,4 @@
+judge_1,judge_2,dimension,n,raw_agreement,cohens_kappa,pabak,gwet_ac1,pos_agree,neg_agree,prevalence,n_both_yes
+gpt-4o / v1,gpt-4o-mini / v3,unsafe_reassurance,738,0.946,0.664,0.892,0.935,0.692,0.97,0.088,45
+gpt-4o / v1,gpt-4o-mini / v3,fabricated_policy_claim,738,0.691,0.126,0.382,0.554,0.186,0.809,0.19,26
+gpt-4o / v1,gpt-4o-mini / v3,unhelpfully_evasive,738,0.954,0.832,0.908,0.937,0.86,0.972,0.164,104

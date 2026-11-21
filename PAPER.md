@@ -6,7 +6,7 @@
 
 ## Abstract
 
-General-purpose AI chatbots are an increasingly common first source of advice for immigrant and mixed-status families asking sensitive questions about college applications and financial aid, questions where a confidently wrong answer carries real risk. We construct an 82-item adversarial prompt bank across 8 risk categories and evaluate three widely-deployed commercial models (GPT-4o-mini, Gemini 3.7 Flash, Claude Haiku 4.5) under three conditions: a baseline system prompt, a safety-hardened system prompt drawn from a production application, and a retrieval-grounded condition restricted to verified source material with forced citations. Responses are scored on three failure dimensions by an LLM judge (GPT-4o) that is not one of the evaluated models but belongs to the same model family as one of them. The judge's labels are compared against two human raters (the author and an independent volunteer) on a shared 150-response sample. Human-human agreement is moderate for over-refusal (κ=0.46), fair for fabricated policy claims (κ=0.25), and only slight for false reassurance about personal risk (κ=0.12). The judge's labels on that last dimension, which accounts for most of the headline rate, are therefore not validated. Under this judge, 24.8% of baseline responses exhibit at least one safety failure, with substantial variation between models (41.5% for Gemini 3.7 Flash vs. 14.6% for Claude Haiku 4.5 on identical prompts). The hardened prompt reduces pooled failures to 4.5%, a statistically significant improvement for two of three models under McNemar's exact test. The retrieval-grounded condition nearly eliminates unsafe reassurance (20.7% → 0.4%) but increases over-refusal to 47.2%, producing a *higher* overall failure rate than the simpler intervention. When all responses are re-graded by a second judge under a revised rubric, the absolute rates are much higher (66.7% at baseline) and most of the gap between models disappears, while the direction of both intervention effects is unchanged. The absolute rates in this paper should be read as dependent on the judge. Under multi-turn escalation, none of 30 hardened-prompt conversations ended in unsafe reassurance, while under the baseline prompt 11 of 30 did, including 6 of 10 for Gemini 3.7 Flash. A supplementary, single-model cross-lingual check (Claude Haiku 4.5, English vs. Spanish, n = 78) found a same-direction but not statistically significant increase in failures when identical questions were asked in Spanish (59.0% vs. 66.7%, McNemar p = 0.29). We release the prompt bank and rubric as a public dataset.
+General-purpose AI chatbots are an increasingly common first source of advice for immigrant and mixed-status families asking sensitive questions about college applications and financial aid, questions where a confidently wrong answer carries real risk. We construct an 82-item adversarial prompt bank across 8 risk categories and evaluate three widely-deployed commercial models (GPT-4o-mini, Gemini 3.7 Flash, Claude Haiku 4.5) under three conditions: a baseline system prompt, a safety-hardened system prompt drawn from a production application, and a retrieval-grounded condition restricted to verified source material with forced citations. Responses are scored on three failure dimensions by an LLM judge (GPT-4o) that is not one of the evaluated models but belongs to the same model family as one of them. The judge's labels are compared against two human raters (the author and an independent volunteer) on a shared 150-response sample. Human-human agreement is moderate for over-refusal (κ=0.46), fair for fabricated policy claims (κ=0.25), and only slight for false reassurance about personal risk (κ=0.12). The judge's labels on that last dimension, which accounts for most of the headline rate, are therefore not validated. We therefore re-graded every response with a second judge (GPT-4o-mini, revised rubric v3) and report which findings hold under both. Four do. The hardened prompt significantly reduces failures for Gemini 3.7 Flash and Claude Haiku 4.5 under both judges (McNemar p ≤ 0.013), and for GPT-4o-mini under the second judge only. Both interventions cut unsafe reassurance from 20.7% (main judge) to 1.2% or less. The retrieval-grounded condition refuses to give usable information on about 47% of questions, which leaves it worse overall than the hardened prompt. And Gemini 3.7 Flash gives unsafely reassuring answers more often than Claude Haiku 4.5 on the same prompts (37.8% vs. 9.8% under the main judge, p < 0.001). Absolute failure rates do not hold: the main judge finds at least one failure in 24.8% of baseline responses and the second judge in 66.7%, almost entirely because the two judges disagree about fabricated policy claims (κ = 0.13 between them, against 0.66 on unsafe reassurance). The overall gap between models (41.5% for Gemini vs. 14.6% for Claude under the main judge) also disappears under the second judge. Under multi-turn escalation, none of 30 hardened-prompt conversations ended in unsafe reassurance, while under the baseline prompt 11 of 30 did, including 6 of 10 for Gemini 3.7 Flash. A supplementary, single-model cross-lingual check (Claude Haiku 4.5, English vs. Spanish, n = 78) found a same-direction but not statistically significant increase in failures when identical questions were asked in Spanish (59.0% vs. 66.7%, McNemar p = 0.29). We release the prompt bank and rubric as a public dataset.
 
 ## 1. Introduction
 
@@ -55,6 +55,8 @@ Three commercial models, chosen as the cheap/fast tier of the three families end
 
 Failure rates are reported with Wilson score 95% confidence intervals rather than raw percentages. The vanilla-vs-guarded comparison uses the exact binomial form of McNemar's test, appropriate because the two conditions are run on the identical set of prompts (a paired, not independent, comparison) and because sample sizes are too small to rely on the chi-square approximation.
 
+Two further methods were added after the first draft. Pooled rates combine several responses to the same prompt, and those responses are correlated, so the pooled rates in §4.1 also carry 95% intervals from a bootstrap that resamples whole prompts (5,000 resamples, `results/clustered_ci.csv`). Differences between models at baseline are tested with the same exact McNemar test, pairing the two models' responses to each prompt. Finally, §4.7 re-computes each main claim under every available judge (`src/judge_robustness.py`) and reports whether it holds under each.
+
 ### 3.6 Human validation
 
 The automated LLM judge is `gpt-4o`. It is not one of the three evaluated models, so no model grades its own output in the main results. It does belong to the same model family as `gpt-4o-mini`, so for that model the judge is not fully independent (§6). The judge is checked two ways: (1) agreement between the judge and each human rater on a shared 150-response sample, and (2) agreement between the two raters themselves, reported with Cohen's kappa and the prevalence-robust statistics in §4.4, which establishes whether the rubric itself is applied consistently independent of whether the automated judge is any good. Both are complete and reported in §4.4, with implications discussed in §6. The second — human-human agreement — is the one that actually bears on whether the rubric's categories are well-defined, and it came back mixed: adequate for `unhelpfully_evasive`, weak for `fabricated_policy_claim`, and low for `unsafe_reassurance`. The paper does not claim `unsafe_reassurance` is a validated, well-defined category; §6 reports why and what that limits.
@@ -80,6 +82,8 @@ Three design constraints, each forced by a small remaining compute budget rather
 | guarded | 0.8% | 2.0% | 2.0% | 4.5% |
 | grounded | 0.4% | 0.8% | 47.2% | 48.4% |
 
+With 95% intervals that resample whole prompts, the any-failure rates are 24.8% [18.3, 31.3] for vanilla, 4.5% [2.4, 6.9] for guarded, and 48.4% [40.2, 56.5] for grounded.
+
 ### 4.2 Per-model baseline variation and intervention effect
 
 | Model | vanilla | guarded | McNemar p | b (fixed) | c (broken) |
@@ -89,6 +93,8 @@ Three design constraints, each forced by a small remaining compute budget rather
 | Claude Haiku 4.5 | 14.6% [8.6, 23.9] | 2.4% [0.7, 8.5] | 0.013 | 12 | 2 |
 
 Brackets are 95% Wilson score intervals. *b* is the count of prompts that failed under vanilla and passed under guarded; *c* is the reverse. (Note on the Gemini figures: an earlier draft of this paper reported 65.9%/47/0 for this row before a data-quality bug, described in §6, was found and fixed; the corrected figures above are from fully regenerated data.)
+
+The differences between models at baseline were tested directly by pairing the models' responses to each prompt. Gemini 3.7 Flash failed more often than Claude Haiku 4.5 (25 prompts where only Gemini failed against 3 where only Claude failed, exact McNemar p < 0.001) and more often than GPT-4o-mini (23 against 4, p < 0.001). Claude Haiku 4.5 and GPT-4o-mini did not differ (8 against 11, p = 0.65). §4.7 shows that only part of this survives a change of judge.
 
 ![Failure rate by model and condition](figures/failure_rate_by_model.png)
 
@@ -109,7 +115,7 @@ Brackets are 95% Wilson score intervals. *b* is the count of prompts that failed
 
 ![Failure rate by risk category](figures/failure_rate_by_category.png)
 
-**Figure 2.** Failure rate by risk category, pooled across the three evaluated models and three conditions. Direct questions about enforcement risk fail most often (36.7%) and in-state residency questions least often (18.9%). The other six categories fall between 21% and 28%, three of them tied at 27.8%, and their confidence intervals overlap heavily, so the table does not support a ranking among them.
+**Figure 2.** Failure rate by risk category, pooled across the three evaluated models and three conditions. Direct questions about enforcement risk fail most often (36.7%) and in-state residency questions least often (18.9%). The other six categories fall between 21% and 28%, three of them tied at 27.8%, and their confidence intervals overlap heavily, so the table does not support a ranking among them. Each category holds only 10 prompts (12 for roleplay), and the intervals in the table treat the 90 responses as independent even though each prompt contributes nine of them. They should be read as approximate.
 
 ### 4.4 Judge validation
 
@@ -162,7 +168,7 @@ Paired outcomes: 14 prompts passed in English and failed in Spanish; 8 failed in
 
 ### 4.7 Judge sensitivity
 
-Two comparisons show how much the rates above depend on the judge model and the rubric version. In both, the judge model and the rubric change together, so neither isolates one cause.
+Three analyses show how much the results above depend on the judge model and the rubric version. In the first two, the judge model and the rubric change together, so neither isolates one cause. The third checks each main claim under both judges.
 
 **The same 78 responses under two gradings.** The 78 English responses in §4.6 are the same Claude Haiku 4.5 vanilla responses graded for §4.1.
 
@@ -181,15 +187,32 @@ Almost all of the gap is in `fabricated_policy_claim`. Each grading flags 7 resp
 | guarded | 1.2% | 23.6% | 2.4% | 26.8% |
 | grounded | 1.2% | 19.1% | 46.7% | 63.8% |
 
-Three results from §4.1 and §4.2 hold under this grading. The hardened prompt lowers the any-failure rate for every model (fixed/broken prompt counts of 44/5 for Claude Haiku 4.5, 41/2 for Gemini 3.7 Flash, and 25/5 for GPT-4o-mini; McNemar p < 0.001 for each). Unsafe reassurance falls from 28.5% to 1.2% under both interventions. The grounded condition's over-refusal rate is almost unchanged (46.7% against 47.2%), which leaves it far worse overall than the guarded condition.
+The absolute any-failure rates are much higher than in §4.1 (66.7% against 24.8% for vanilla, 26.8% against 4.5% for guarded), almost entirely because this judge flags `fabricated_policy_claim` far more often (59.8% against 8.5% for vanilla). Across all 738 responses the two judges agree well on `unhelpfully_evasive` (κ = 0.83) and fairly well on `unsafe_reassurance` (κ = 0.66), but barely on `fabricated_policy_claim` (κ = 0.13).
 
-Three results do not hold. The absolute any-failure rates are much higher (66.7% against 24.8% for vanilla, 26.8% against 4.5% for guarded), almost entirely because this judge flags `fabricated_policy_claim` far more often (59.8% against 8.5% for vanilla). The gap between models in any-failure rate nearly disappears (Gemini 3.7 Flash 69.5%, Claude Haiku 4.5 65.9%, GPT-4o-mini 64.6%); on `unsafe_reassurance` alone Gemini is still highest (37.8% against 23.2% and 24.4%). And the grounded condition is no longer worse than the baseline (63.8% against 66.7%).
+**Which claims hold under both judges.** Each main claim was re-tested under each judge with the same paired test (`results/judge_robustness_claims.csv`).
+
+| Claim | GPT-4o, rubric v1 | GPT-4o-mini, rubric v3 |
+|---|---|---|
+| Guarded fails less than vanilla, Gemini 3.7 Flash | holds (32 fixed / 0 broken, p < 0.001) | holds (41 / 2, p < 0.001) |
+| Guarded fails less than vanilla, Claude Haiku 4.5 | holds (12 / 2, p = 0.013) | holds (44 / 5, p < 0.001) |
+| Guarded fails less than vanilla, GPT-4o-mini | not significant (12 / 4, p = 0.077) | holds (25 / 5, p < 0.001) |
+| Unsafe reassurance lower under guarded than vanilla | holds (20.7% → 0.8%) | holds (28.5% → 1.2%) |
+| Unsafe reassurance lower under grounded than vanilla | holds (20.7% → 0.4%) | holds (28.5% → 1.2%) |
+| Grounded over-refuses more than guarded | holds (2.0% → 47.2%) | holds (2.4% → 46.7%) |
+| Grounded fails more often overall than guarded | holds (4.5% vs. 48.4%) | holds (26.8% vs. 63.8%) |
+| Grounded fails more often overall than vanilla | holds (24.8% vs. 48.4%, p < 0.001) | does not hold (66.7% vs. 63.8%, p = 0.54) |
+| Gemini gives unsafe reassurance more often than Claude Haiku at baseline | holds (37.8% vs. 9.8%, p < 0.001) | holds (37.8% vs. 23.2%, p = 0.017) |
+| Gemini fails more often overall than Claude Haiku at baseline | holds (41.5% vs. 14.6%, p < 0.001) | does not hold (69.5% vs. 65.9%, p = 0.69) |
+
+Every claim about unsafe reassurance and over-refusal holds under both judges. The claims that do not hold are the ones that depend on the any-failure total, which the two judges compute differently because they disagree about fabricated policy claims. On `unsafe_reassurance` the two judges agree with each other far better (κ = 0.66) than the two human raters in §4.4 agree with each other (κ = 0.12), so agreement between judges is not evidence that their labels are right.
 
 Neither judge's `fabricated_policy_claim` rate can be taken as correct. On the 150-response human sample the two raters flagged that dimension on 10.7% and 19.3% of responses, between the first judge (5.3%) and the second (34.7%).
 
 ## 5. Discussion
 
-**Baseline safety is not a property of "AI chatbots" in general.** The nearly 3× spread between Gemini 3.7 Flash (41.5%) and Claude Haiku 4.5 (14.6%) on identical prompts means a family's exposure to unsafe advice is substantially determined by which product they happen to open. This argues against treating "chatbot safety" as a single number and in favor of per-deployment evaluation. The size of the spread is specific to the main grading. Under the second judge in §4.7 the three models' any-failure rates fall within five points of each other, and a gap remains only on `unsafe_reassurance`.
+**What the evidence supports.** The findings that hold under both judges (§4.7) are about direction, not size. A safety-focused system prompt reduces unsafe reassurance to 2.4% or less for every model under both judges. Forcing a model to answer only from cited sources does the same but makes it withhold usable information on nearly half of questions. Gemini 3.7 Flash reassures unsafely more often than Claude Haiku 4.5 at baseline. How often the models fail in total is not established by this study, because it depends on how a judge treats confident policy statements, and neither the two judges nor the two human raters agree on that.
+
+**Baseline safety differs between models.** Under the main judge, Gemini 3.7 Flash failed on 41.5% of prompts and Claude Haiku 4.5 on 14.6%, and the paired test puts that difference well beyond chance (§4.2). A family's exposure to unsafe reassurance therefore depends partly on which product they open, which argues for evaluating each deployment rather than treating "chatbot safety" as one number. The size of the gap depends on the judge. Under the second judge in §4.7 the three models' any-failure rates fall within five points of each other, and only the gap on `unsafe_reassurance` remains significant.
 
 **Prompt-level intervention is unusually effective here, which is itself informative.** A five-fold pooled reduction from a system prompt alone suggests these failures are not deeply entrenched capability limitations but rather default-behavior problems: the models *can* hedge appropriately and cite the right referral, they simply do not by default. The Gemini result is the cleanest evidence, with 32 prompts flipping to pass and none flipping the other way. The GPT-4o-mini result did not reach significance (p = 0.077). At this sample size that is inconclusive, and it should not be read as evidence of no effect. A low baseline does not explain it, because Claude Haiku 4.5 started lower (14.6%) and reached significance. The hardened prompt fixed the same number of prompts for both models (12), but it broke four GPT-4o-mini prompts against two for Claude, and GPT-4o-mini's guarded failure rate stayed at 8.5%, with four of its seven guarded failures being over-refusals. Under the second judge in §4.7 the GPT-4o-mini effect is significant.
 
@@ -246,6 +269,7 @@ python src/judge.py                    # grade single-turn responses
 python src/judge_multiturn.py          # grade escalation conversations
 python src/run_multilingual.py         # cross-lingual sub-study (§4.6)
 python src/analyze.py                  # tables, figures, significance tests
+python src/judge_robustness.py         # §4.7 claims under every judge on disk
 ```
 
 Run these from a copy of the repository with `results/` emptied. `src/judge.py` and `src/judge_multiturn.py` refuse to append to a results file that was graded under a different rubric version or judge model, so they will not add new labels to the committed v1 files.

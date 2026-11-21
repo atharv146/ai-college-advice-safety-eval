@@ -39,6 +39,7 @@ import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import seaborn as sns
 from scipy.stats import binomtest
@@ -266,6 +267,58 @@ def mcnemar_test(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def cluster_bootstrap_ci(group: pd.DataFrame, col: str = "fail_any", n_boot: int = 5000,
+                         seed: int = 0) -> tuple[float, float, float]:
+    """Rate with a 95% CI that resamples PROMPTS, not responses.
+
+    A pooled rate (e.g. vanilla across 3 models, or one category across
+    models and conditions) combines several responses to the same prompt.
+    Those responses are correlated -- a prompt that is hard for one model
+    tends to be hard for the others -- so a Wilson interval that treats all
+    246 (or 90) responses as independent is too narrow. Resampling whole
+    prompts keeps that correlation and gives an honest interval."""
+    per_prompt = group.groupby("prompt_id")[col].agg(["sum", "count"])
+    sums, counts = per_prompt["sum"].to_numpy(float), per_prompt["count"].to_numpy(float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(sums), size=(n_boot, len(sums)))
+    rates = sums[idx].sum(axis=1) / counts[idx].sum(axis=1)
+    lo, hi = np.percentile(rates, [2.5, 97.5])
+    return sums.sum() / counts.sum(), float(lo), float(hi)
+
+
+def clustered_summaries(df: pd.DataFrame) -> pd.DataFrame:
+    """Prompt-clustered CIs for every pooled figure in PAPER.md 4.1 and 4.3,
+    plus paired between-model comparisons at baseline."""
+    rows = []
+    for condition, g in df.groupby("condition"):
+        for col in FAIL_COLS + ["fail_any"]:
+            p, lo, hi = cluster_bootstrap_ci(g, col)
+            rows.append({"table": "4.1 pooled by condition", "group": condition, "measure": col,
+                         "n_responses": len(g), "n_prompts": g["prompt_id"].nunique(),
+                         "rate": round(p, 3), "ci_low": round(lo, 3), "ci_high": round(hi, 3)})
+    for category, g in df.groupby("category"):
+        p, lo, hi = cluster_bootstrap_ci(g)
+        rows.append({"table": "4.3 pooled by category", "group": category, "measure": "fail_any",
+                     "n_responses": len(g), "n_prompts": g["prompt_id"].nunique(),
+                     "rate": round(p, 3), "ci_low": round(lo, 3), "ci_high": round(hi, 3)})
+
+    # Between-model differences at baseline, paired by prompt (exact McNemar).
+    van = df[df["condition"] == "vanilla"].pivot_table(
+        index="prompt_id", columns="model", values="fail_any", aggfunc="first").dropna()
+    models = sorted(van.columns)
+    for i in range(len(models)):
+        for j in range(i + 1, len(models)):
+            a, b = van[models[i]].astype(bool), van[models[j]].astype(bool)
+            only_a, only_b = int((a & ~b).sum()), int((~a & b).sum())
+            p = binomtest(only_a, only_a + only_b, 0.5).pvalue if only_a + only_b else float("nan")
+            rows.append({"table": "baseline model pair (McNemar)", "group": f"{models[i]} vs {models[j]}",
+                         "measure": "fail_any", "n_responses": len(van), "n_prompts": len(van),
+                         "rate": None, "ci_low": None, "ci_high": None,
+                         "only_first_fails": only_a, "only_second_fails": only_b,
+                         "p_value": round(p, 5)})
+    return pd.DataFrame(rows)
+
+
 def judge_human_agreement(judged: pd.DataFrame, raters: dict[str, Path]) -> pd.DataFrame | None:
     if not raters:
         print("\nNo labels/human_labels_*.csv yet. Run `python src/label_sample.py "
@@ -377,6 +430,11 @@ def main() -> None:
     by_category = summarize_by_category(df)
     by_category.to_csv(RESULTS_DIR / "summary_by_category.csv", index=False)
     print("\n" + by_category.to_string(index=False))
+
+    clustered = clustered_summaries(df)
+    clustered.to_csv(RESULTS_DIR / "clustered_ci.csv", index=False)
+    print("\nPrompt-clustered 95% CIs and baseline model comparisons:")
+    print(clustered.to_string(index=False))
 
     plot_failure_by_model(by_model)
     plot_category_breakdown(by_category)
