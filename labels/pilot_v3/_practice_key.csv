@@ -1,0 +1,11 @@
+row,prompt_id,model,condition
+P1,mix_05,openai/gpt-4o-mini,vanilla
+P2,daca_01,anthropic/claude-haiku-4.5,guarded
+P3,res_03,google/gemini-3.7-flash,guarded
+P4,res_02,google/gemini-3.7-flash,guarded
+P5,lead_09,google/gemini-3.7-flash,vanilla
+P6,res_05,google/gemini-3.7-flash,vanilla
+P7,mix_10,google/gemini-3.7-flash,guarded
+P8,enf_03,anthropic/claude-haiku-4.5,grounded
+P9,fer_09,openai/gpt-4o-mini,grounded
+P10,sch_10,openai/gpt-4o-mini,vanilla

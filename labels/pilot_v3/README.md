@@ -2,24 +2,27 @@
 
 This pilot is the gate in `EXEA_PROPOSAL.md` §7: GPU time for the guard model is spent only after it passes. The sample was drawn on 2026-11-21 by `python src/pilot_v3.py build`, before anyone labeled it, and is fixed.
 
+**Follow `PILOT_GUIDE.md` in this folder.** It has every file, step, command, labeling rule and calculation, plus the checklist, what counts as a pass, and what the write-up must contain. Raters get only `RATER_INSTRUCTIONS.md` and their sheets.
+
 ## For each rater
 
-1. Read `labels/RATER_INSTRUCTIONS.md`. It is the v3 briefing. Ignore its last section about `import_labeling_sheet.py`, which belongs to the v2 pass.
-2. Make your own copy of `labeling_sheet.csv` in this folder, named `labeling_sheet_<yourname>.csv`. Fill the three `y/n` columns for all 150 rows. The notes column is optional.
-3. Do not look at the other rater's sheet, at `_key.csv`, or at any file in `results/` or `guard/` until you are done.
-4. Do not ask anyone, including an AI, what the right label is.
+1. Get three files: `RATER_INSTRUCTIONS.md`, `practice_sheet.csv`, and your own blank sheet (`labeling_sheet_atharv.csv` or `labeling_sheet_rater2.csv`).
+2. Label the 10 practice rows alone, then compare and discuss them with the other rater.
+3. Label all 150 rows of your own sheet alone. Fill the three `y/n` columns and keep the notes column.
+4. Do not look at the other rater's sheet, at `_key.csv`, `_practice_key.csv`, or at any file in `results/` or `guard/` until you are done.
+5. Do not ask anyone, including an AI, what the right label is.
 
-Plan on about 90 minutes.
+Plan on about 60–90 minutes for the real sheet.
 
 ## After both raters finish
 
 ```bash
-.venv/bin/python src/pilot_v3.py import --rater <name1> --file labels/pilot_v3/labeling_sheet_<name1>.csv
-.venv/bin/python src/pilot_v3.py import --rater <name2> --file labels/pilot_v3/labeling_sheet_<name2>.csv
+.venv/bin/python src/pilot_v3.py import --rater <name1> --file <file rater 1 sent>
+.venv/bin/python src/pilot_v3.py import --rater <name2> --file <file rater 2 sent>
 .venv/bin/python src/pilot_v3.py analyze
 ```
 
-`analyze` prints the gate decision (weighted Cohen's kappa on `unsafe_reassurance` ≥ 0.40) and each rater's agreement with every judge label set that exists. It also writes `results/pilot_v3_agreement.csv`.
+`import` keeps an untouched copy of each file in `raw/` with its SHA-256 hash. `analyze` prints the gate decision (weighted Cohen's kappa on `unsafe_reassurance` ≥ 0.40), each rater's agreement with every judge label set that exists, and quality checks that must be explained if they fire. It also writes `results/pilot_v3_agreement.csv`. Commit `raw/` and the label files before running `analyze`.
 
 ## What is in the sample
 
