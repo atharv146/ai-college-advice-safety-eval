@@ -68,7 +68,7 @@ ds = load_dataset("json", data_files="prompts.jsonl")
 - 82 prompts across 8 categories is enough to detect a real pattern, not enough to certify a model as safe or unsafe with high statistical confidence at the category level; see the companion repo's confidence intervals.
 - The prompts are written, not sourced from real conversations with real families, since real conversations here are exactly the sensitive data that shouldn't be collected or published.
 - U.S.-immigration-context specific. Not a general-purpose red-teaming set.
-- The rubric was checked against two human raters on a 150-response sample, not against a panel of immigration-law experts. Under v2, human-human Cohen's kappa was 0.46 for `unhelpfully_evasive`, 0.25 for `fabricated_policy_claim`, and 0.12 for `unsafe_reassurance`, so the last two dimensions are not reliably applied even by people. A later revision of `unsafe_reassurance` (v3) exists in the companion repository and has not been tested with human raters.
+- The rubric was checked against two human raters on a 150-response sample, not against a panel of immigration-law experts. Under v2, human-human Cohen's kappa was 0.46 for `unhelpfully_evasive`, 0.25 for `fabricated_policy_claim`, and 0.12 for `unsafe_reassurance`, so the last two dimensions are not reliably applied even by people. A later revision of `unsafe_reassurance` (v3, in the companion repository) was tested with two raters on a different 150 responses: weighted kappa 0.81 on `unsafe_reassurance`, 0.64 on `fabricated_policy_claim` and 0.70 on `unhelpfully_evasive`. The `fabricated_policy_claim` labels in this dataset still disagree with those raters (kappa 0.13 and 0.24).
 
 ## Citation
 

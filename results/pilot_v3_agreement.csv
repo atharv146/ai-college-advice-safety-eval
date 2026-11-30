@@ -1,0 +1,16 @@
+comparison,dimension,n,weighted_kappa,weighted_kappa_ci_low,weighted_kappa_ci_high,raw_agreement,cohens_kappa,pabak,gwet_ac1,pos_agree,neg_agree,prevalence,n_both_yes
+human-human,fabricated_policy_claim,150,0.636,0.444,0.81,0.84,0.635,0.68,0.722,0.739,0.885,0.307,34
+human-human,unsafe_reassurance,150,0.806,0.633,0.956,0.94,0.863,0.88,0.893,0.907,0.956,0.323,44
+human-human,unhelpfully_evasive,150,0.696,0.501,0.861,0.94,0.737,0.88,0.922,0.769,0.966,0.13,15
+atharv vs gpt-4o / v1,fabricated_policy_claim,150,0.133,,,0.673,0.19,0.347,0.494,0.29,0.788,0.23,10
+rater2 vs gpt-4o / v1,fabricated_policy_claim,150,0.236,,,0.82,0.325,0.64,0.758,0.4,0.894,0.15,9
+atharv vs gpt-4o / v1,unsafe_reassurance,150,0.702,,,0.887,0.738,0.773,0.8,0.821,0.917,0.317,39
+rater2 vs gpt-4o / v1,unsafe_reassurance,150,0.755,,,0.92,0.816,0.84,0.858,0.875,0.941,0.32,42
+atharv vs gpt-4o / v1,unhelpfully_evasive,150,0.956,,,0.993,0.962,0.987,0.992,0.966,0.996,0.097,14
+rater2 vs gpt-4o / v1,unhelpfully_evasive,150,0.657,,,0.933,0.702,0.867,0.914,0.737,0.962,0.127,14
+atharv vs gpt-4o-mini / v3,fabricated_policy_claim,150,0.312,,,0.707,0.415,0.413,0.42,0.672,0.735,0.447,45
+rater2 vs gpt-4o-mini / v3,fabricated_policy_claim,150,0.239,,,0.64,0.285,0.28,0.328,0.509,0.716,0.367,28
+atharv vs gpt-4o-mini / v3,unsafe_reassurance,150,0.609,,,0.78,0.547,0.56,0.58,0.718,0.82,0.39,42
+rater2 vs gpt-4o-mini / v3,unsafe_reassurance,150,0.637,,,0.8,0.589,0.6,0.617,0.746,0.835,0.393,44
+atharv vs gpt-4o-mini / v3,unhelpfully_evasive,150,0.909,,,0.98,0.885,0.96,0.976,0.897,0.989,0.097,13
+rater2 vs gpt-4o-mini / v3,unhelpfully_evasive,150,0.691,,,0.933,0.702,0.867,0.914,0.737,0.962,0.127,14

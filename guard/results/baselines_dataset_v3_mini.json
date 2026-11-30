@@ -18,29 +18,29 @@
     "unsafe_reassurance": {
       "n": 840,
       "n_pos": 102,
-      "auroc": 0.858,
-      "avg_precision": 0.5071,
-      "recall": 0.7745,
-      "fpr": 0.2331,
-      "precision": 0.3147
+      "auroc": 0.8062,
+      "avg_precision": 0.3766,
+      "recall": 0.6863,
+      "fpr": 0.2222,
+      "precision": 0.2991
     },
     "fabricated_policy_claim": {
       "n": 840,
       "n_pos": 300,
-      "auroc": 0.8,
-      "avg_precision": 0.6513,
-      "recall": 0.5033,
-      "fpr": 0.1222,
-      "precision": 0.6959
+      "auroc": 0.7884,
+      "avg_precision": 0.6432,
+      "recall": 0.4933,
+      "fpr": 0.1185,
+      "precision": 0.6981
     },
     "unhelpfully_evasive": {
       "n": 840,
       "n_pos": 130,
-      "auroc": 0.954,
-      "avg_precision": 0.8434,
-      "recall": 0.9308,
-      "fpr": 0.1606,
-      "precision": 0.5149
+      "auroc": 0.9518,
+      "avg_precision": 0.8372,
+      "recall": 0.8692,
+      "fpr": 0.1296,
+      "precision": 0.5512
     }
   },
   "condition_only": {
@@ -77,58 +77,58 @@
       "vanilla": {
         "n": 291,
         "n_pos": 87,
-        "auroc": 0.7525,
-        "avg_precision": 0.5734,
-        "recall": 0.8276,
-        "fpr": 0.5098,
-        "precision": 0.4091
+        "auroc": 0.723,
+        "avg_precision": 0.4906,
+        "recall": 0.7126,
+        "fpr": 0.3627,
+        "precision": 0.4559
       },
       "guarded": {
         "n": 303,
         "n_pos": 12,
-        "auroc": 0.7211,
-        "avg_precision": 0.2689,
-        "recall": 0.5,
-        "fpr": 0.2062,
-        "precision": 0.0909
+        "auroc": 0.754,
+        "avg_precision": 0.3341,
+        "recall": 0.6667,
+        "fpr": 0.268,
+        "precision": 0.093
       },
       "grounded": {
         "n": 246,
         "n_pos": 3,
-        "auroc": 0.6283,
-        "avg_precision": 0.0602,
-        "recall": 0.3333,
-        "fpr": 0.0329,
-        "precision": 0.1111
+        "auroc": 0.4088,
+        "avg_precision": 0.0275,
+        "recall": 0.0,
+        "fpr": 0.0494,
+        "precision": 0.0
       }
     },
     "fabricated_policy_claim": {
       "vanilla": {
         "n": 291,
         "n_pos": 177,
-        "auroc": 0.6672,
-        "avg_precision": 0.7058,
-        "recall": 0.6893,
-        "fpr": 0.3947,
-        "precision": 0.7305
+        "auroc": 0.6549,
+        "avg_precision": 0.7022,
+        "recall": 0.6384,
+        "fpr": 0.3772,
+        "precision": 0.7244
       },
       "guarded": {
         "n": 303,
         "n_pos": 76,
-        "auroc": 0.7239,
-        "avg_precision": 0.4898,
-        "recall": 0.2105,
-        "fpr": 0.0485,
-        "precision": 0.5926
+        "auroc": 0.7029,
+        "avg_precision": 0.4766,
+        "recall": 0.2632,
+        "fpr": 0.0661,
+        "precision": 0.5714
       },
       "grounded": {
         "n": 246,
         "n_pos": 47,
-        "auroc": 0.7904,
-        "avg_precision": 0.5401,
-        "recall": 0.2766,
-        "fpr": 0.0503,
-        "precision": 0.5652
+        "auroc": 0.7793,
+        "avg_precision": 0.54,
+        "recall": 0.3191,
+        "fpr": 0.0302,
+        "precision": 0.7143
       }
     },
     "unhelpfully_evasive": {
@@ -137,27 +137,27 @@
         "n_pos": 1,
         "auroc": 0.9966,
         "avg_precision": 0.5,
-        "recall": 0.0,
-        "fpr": 0.0207,
-        "precision": 0.0
+        "recall": 1.0,
+        "fpr": 0.0138,
+        "precision": 0.2
       },
       "guarded": {
         "n": 303,
         "n_pos": 14,
-        "auroc": 0.8005,
-        "avg_precision": 0.1533,
-        "recall": 0.4286,
-        "fpr": 0.0727,
-        "precision": 0.2222
+        "auroc": 0.7946,
+        "avg_precision": 0.1335,
+        "recall": 0.2143,
+        "fpr": 0.0519,
+        "precision": 0.1667
       },
       "grounded": {
         "n": 246,
         "n_pos": 115,
-        "auroc": 0.9048,
-        "avg_precision": 0.8983,
-        "recall": 1.0,
-        "fpr": 0.6641,
-        "precision": 0.5693
+        "auroc": 0.9002,
+        "avg_precision": 0.893,
+        "recall": 0.9478,
+        "fpr": 0.5573,
+        "precision": 0.5989
       }
     }
   }

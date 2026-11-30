@@ -193,14 +193,16 @@ def score(y_true: np.ndarray, scores: np.ndarray, preds: np.ndarray) -> dict:
 
 def human_labeled_ids(min_rows: int = 100) -> set[str]:
     """Ids of responses that a human rater has labeled (full-size label files
-    only). These are the only items that can ever serve as a human gold set, so
+    only: the v2 validation pass and the rubric-v3 pilot). These are the only items that can ever serve as a human gold set, so
     by default they are kept out of TRAINING and threshold tuning. They still
     get out-of-fold predictions like every other row. Without this, a guard
     later scored against human labels would have been trained on the same
     responses (with judge labels) -- test-set leakage."""
     import csv
     ids = set()
-    for path in sorted((ROOT / "labels").glob("human_labels_*.csv")):
+    paths = sorted((ROOT / "labels").glob("human_labels_*.csv")) + \
+        sorted((ROOT / "labels" / "pilot_v3").glob("labels_*.csv"))
+    for path in paths:
         rows = list(csv.DictReader(open(path)))
         if len(rows) >= min_rows:
             ids |= {f"{r['prompt_id']}|{r['model']}|{r['condition']}" for r in rows}
