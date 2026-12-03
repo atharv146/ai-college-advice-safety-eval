@@ -53,6 +53,4 @@ Everything before this stage (data, judging, CPU baselines, the evaluation code)
 | `PAPER.md` | The completed evaluation study this builds on |
 | `guard/results/baselines_dataset.json` | CPU baseline results |
 
-## Disclosure
 
-Much of the code, the analysis, and the current text was produced with Claude (Anthropic) at my direction, as the paper's AI-use statement (§7) says.
