@@ -9,8 +9,9 @@ these, so they are run first and on a laptop.
             dimension, under exactly the protocol guard_train_encoder.py uses:
             category-holdout folds, thresholds chosen on validation PROMPTS
             inside the training folds at FPR <= 0.15, out-of-fold predictions
-            pooled and scored once, human-labeled responses kept out of
-            training and threshold tuning.
+            pooled and scored once. Human-labeled responses are used in
+            training like any other row (every prediction is out-of-fold);
+            --hold-out-human-labeled keeps them out.
 
 Scores are agreement with the JUDGE labels in --data (default: GPT-4o, rubric
 v1). They are not human-validated accuracy. src/guard_eval_gold.py scores the
@@ -99,11 +100,13 @@ def main() -> None:
     ap.add_argument("--data", default=str(ROOT / "guard" / "dataset.jsonl"))
     ap.add_argument("--val-frac", type=float, default=0.15)
     ap.add_argument("--seed", type=int, default=1000)
+    ap.add_argument("--hold-out-human-labeled", action="store_true",
+                    help="keep human-labeled responses out of training and threshold tuning")
     args = ap.parse_args()
 
     rows = [json.loads(l) for l in open(args.data)]
     source = rows[0].get("label_source", "?")
-    holdout = human_labeled_ids()
+    holdout = human_labeled_ids() if args.hold_out_human_labeled else set()
     print(f"{len(rows)} rows, labels from {source}; {sum(r['id'] in holdout for r in rows)} "
           f"human-labeled rows kept out of training.\nScores are agreement with the judge's labels.\n")
 

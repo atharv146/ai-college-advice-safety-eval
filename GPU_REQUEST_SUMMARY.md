@@ -21,7 +21,7 @@ You asked in October for the human labeling pilot to be run before the GPU work,
 
 ## What the GPU time is for
 
-The work is a set of independent runs: each model on each of the 5 category folds (each fold tests one question category the model hasn't seen). They don't depend on each other, so several run at once on the one MI300X.
+The work is a set of independent runs: each model on each of 5 category folds. The 8 question categories are split into 5 folds, and in each fold the model is tested on categories it never saw in training. They don't depend on each other, so several run at once on the one MI300X.
 
 | Block | What runs in parallel | Hours |
 |---|---|---|
@@ -34,6 +34,8 @@ The work is a set of independent runs: each model on each of the 5 category fold
 | | **Total** | **20.0** |
 
 Block 3 is dropped first if time runs short. The hours are caps, and the first hour measures real throughput before the rest is scheduled.
+
+The training data is the 840 responses already generated and labeled, so no new data is needed before the GPU time starts.
 
 Everything before this stage (data, judging, CPU baselines, the evaluation code) already runs on a laptop. Data generation and judging use paid APIs and are self-funded, not part of this request. Every GPU result has to beat the CPU baselines on human-labeled data, not only on AI-judge labels (`EXEA_PROPOSAL.md` §4).
 

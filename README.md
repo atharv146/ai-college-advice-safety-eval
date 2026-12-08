@@ -138,6 +138,11 @@ src/run_strengthening_judges.sh  paid runs: independent-family judge, GPT-4o und
 src/pilot_v3.py                rubric-v3 human agreement pilot (build, import, analyze)
 src/guard_baselines.py         keyword and TF-IDF guard baselines (CPU)
 src/guard_eval_gold.py         score guard predictions against human labels
+src/guard_train_encoder.py     guard arm A: encoder fine-tune (GPU)
+src/guard_probe_frozen.py      guard arm B: frozen 7B features + probe (GPU, then CPU)
+src/guard_train_lora.py        guard arm C: generative LoRA guard (GPU)
+src/guard_launch.py            runs the GPU blocks as parallel jobs on one GPU
+src/guard_merge_runs.py        pools per-fold runs into one result per model
 EXEA_PROPOSAL.md               GPU compute proposal for a follow-on guard-model study
 ```
 

@@ -2,9 +2,9 @@
 # benchmark paper doesn't pull in torch. Pinned to the versions the smoke
 # test passed on.
 #
-# NOTE for the T4: the QLoRA arm (Arm C) additionally needs `peft` and
-# `bitsandbytes`. bitsandbytes is CUDA-only and will not install on macOS,
-# so install those two on the GPU machine only.
+# On the GPU machine (AMD MI300X): install PyTorch's ROCm build instead of
+# the torch pin below, then the rest. The LoRA arm (Arm C) also needs `peft`.
+# No quantization library is needed: the models run in bf16.
 
 torch==2.14.1
 transformers==5.19.0

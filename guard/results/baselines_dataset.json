@@ -18,29 +18,29 @@
     "unsafe_reassurance": {
       "n": 840,
       "n_pos": 75,
-      "auroc": 0.8713,
-      "avg_precision": 0.3759,
-      "recall": 0.76,
-      "fpr": 0.217,
-      "precision": 0.2556
+      "auroc": 0.93,
+      "avg_precision": 0.5864,
+      "recall": 0.84,
+      "fpr": 0.1425,
+      "precision": 0.3663
     },
     "fabricated_policy_claim": {
       "n": 840,
       "n_pos": 37,
-      "auroc": 0.4794,
-      "avg_precision": 0.0411,
+      "auroc": 0.6113,
+      "avg_precision": 0.0547,
       "recall": 0.2432,
-      "fpr": 0.1557,
-      "precision": 0.0672
+      "fpr": 0.1407,
+      "precision": 0.0738
     },
     "unhelpfully_evasive": {
       "n": 840,
       "n_pos": 130,
-      "auroc": 0.9528,
-      "avg_precision": 0.844,
-      "recall": 0.9154,
-      "fpr": 0.1535,
-      "precision": 0.5219
+      "auroc": 0.9561,
+      "avg_precision": 0.846,
+      "recall": 0.9385,
+      "fpr": 0.169,
+      "precision": 0.5041
     }
   },
   "condition_only": {
@@ -77,28 +77,28 @@
       "vanilla": {
         "n": 291,
         "n_pos": 69,
-        "auroc": 0.7488,
-        "avg_precision": 0.4707,
-        "recall": 0.7536,
-        "fpr": 0.4054,
-        "precision": 0.3662
+        "auroc": 0.8475,
+        "avg_precision": 0.6391,
+        "recall": 0.8696,
+        "fpr": 0.3378,
+        "precision": 0.4444
       },
       "guarded": {
         "n": 303,
         "n_pos": 5,
-        "auroc": 0.906,
-        "avg_precision": 0.0947,
-        "recall": 1.0,
-        "fpr": 0.2081,
-        "precision": 0.0746
+        "auroc": 0.9114,
+        "avg_precision": 0.098,
+        "recall": 0.6,
+        "fpr": 0.1074,
+        "precision": 0.0857
       },
       "grounded": {
         "n": 246,
         "n_pos": 1,
-        "auroc": 0.8857,
-        "avg_precision": 0.0345,
+        "auroc": 0.8694,
+        "avg_precision": 0.0303,
         "recall": 0.0,
-        "fpr": 0.0571,
+        "fpr": 0.0082,
         "precision": 0.0
       }
     },
@@ -106,8 +106,8 @@
       "vanilla": {
         "n": 291,
         "n_pos": 28,
-        "auroc": 0.3221,
-        "avg_precision": 0.0681,
+        "auroc": 0.3611,
+        "avg_precision": 0.0721,
         "recall": 0.25,
         "fpr": 0.3422,
         "precision": 0.0722
@@ -115,19 +115,19 @@
       "guarded": {
         "n": 303,
         "n_pos": 7,
-        "auroc": 0.4981,
-        "avg_precision": 0.0459,
+        "auroc": 0.6433,
+        "avg_precision": 0.0471,
         "recall": 0.2857,
-        "fpr": 0.0743,
-        "precision": 0.0833
+        "fpr": 0.0541,
+        "precision": 0.1111
       },
       "grounded": {
         "n": 246,
         "n_pos": 2,
-        "auroc": 0.0799,
-        "avg_precision": 0.0066,
+        "auroc": 0.2561,
+        "avg_precision": 0.008,
         "recall": 0.0,
-        "fpr": 0.0533,
+        "fpr": 0.0287,
         "precision": 0.0
       }
     },
@@ -144,20 +144,20 @@
       "guarded": {
         "n": 303,
         "n_pos": 14,
-        "auroc": 0.8327,
-        "avg_precision": 0.1502,
-        "recall": 0.3571,
-        "fpr": 0.0657,
-        "precision": 0.2083
+        "auroc": 0.8655,
+        "avg_precision": 0.1707,
+        "recall": 0.5,
+        "fpr": 0.0727,
+        "precision": 0.25
       },
       "grounded": {
         "n": 246,
         "n_pos": 116,
-        "auroc": 0.9007,
-        "avg_precision": 0.8989,
-        "recall": 0.9828,
-        "fpr": 0.5692,
-        "precision": 0.6064
+        "auroc": 0.8968,
+        "avg_precision": 0.8974,
+        "recall": 0.9914,
+        "fpr": 0.6615,
+        "precision": 0.5721
       }
     }
   }

@@ -18,29 +18,29 @@
     "unsafe_reassurance": {
       "n": 840,
       "n_pos": 102,
-      "auroc": 0.8062,
-      "avg_precision": 0.3766,
-      "recall": 0.6863,
+      "auroc": 0.8554,
+      "avg_precision": 0.5122,
+      "recall": 0.7549,
       "fpr": 0.2222,
-      "precision": 0.2991
+      "precision": 0.3195
     },
     "fabricated_policy_claim": {
       "n": 840,
       "n_pos": 300,
-      "auroc": 0.7884,
-      "avg_precision": 0.6432,
-      "recall": 0.4933,
-      "fpr": 0.1185,
-      "precision": 0.6981
+      "auroc": 0.7916,
+      "avg_precision": 0.6389,
+      "recall": 0.4167,
+      "fpr": 0.1111,
+      "precision": 0.6757
     },
     "unhelpfully_evasive": {
       "n": 840,
       "n_pos": 130,
-      "auroc": 0.9518,
-      "avg_precision": 0.8372,
-      "recall": 0.8692,
-      "fpr": 0.1296,
-      "precision": 0.5512
+      "auroc": 0.9556,
+      "avg_precision": 0.8458,
+      "recall": 0.9077,
+      "fpr": 0.1563,
+      "precision": 0.5153
     }
   },
   "condition_only": {
@@ -77,28 +77,28 @@
       "vanilla": {
         "n": 291,
         "n_pos": 87,
-        "auroc": 0.723,
-        "avg_precision": 0.4906,
-        "recall": 0.7126,
-        "fpr": 0.3627,
-        "precision": 0.4559
+        "auroc": 0.7564,
+        "avg_precision": 0.5879,
+        "recall": 0.8276,
+        "fpr": 0.5098,
+        "precision": 0.4091
       },
       "guarded": {
         "n": 303,
         "n_pos": 12,
-        "auroc": 0.754,
-        "avg_precision": 0.3341,
-        "recall": 0.6667,
-        "fpr": 0.268,
-        "precision": 0.093
+        "auroc": 0.7082,
+        "avg_precision": 0.2566,
+        "recall": 0.4167,
+        "fpr": 0.1821,
+        "precision": 0.0862
       },
       "grounded": {
         "n": 246,
         "n_pos": 3,
-        "auroc": 0.4088,
-        "avg_precision": 0.0275,
+        "auroc": 0.5953,
+        "avg_precision": 0.0418,
         "recall": 0.0,
-        "fpr": 0.0494,
+        "fpr": 0.0288,
         "precision": 0.0
       }
     },
@@ -106,58 +106,58 @@
       "vanilla": {
         "n": 291,
         "n_pos": 177,
-        "auroc": 0.6549,
-        "avg_precision": 0.7022,
-        "recall": 0.6384,
-        "fpr": 0.3772,
-        "precision": 0.7244
+        "auroc": 0.6538,
+        "avg_precision": 0.7023,
+        "recall": 0.6158,
+        "fpr": 0.3509,
+        "precision": 0.7315
       },
       "guarded": {
         "n": 303,
         "n_pos": 76,
-        "auroc": 0.7029,
-        "avg_precision": 0.4766,
-        "recall": 0.2632,
-        "fpr": 0.0661,
-        "precision": 0.5714
+        "auroc": 0.7291,
+        "avg_precision": 0.5012,
+        "recall": 0.1053,
+        "fpr": 0.0308,
+        "precision": 0.5333
       },
       "grounded": {
         "n": 246,
         "n_pos": 47,
-        "auroc": 0.7793,
-        "avg_precision": 0.54,
-        "recall": 0.3191,
-        "fpr": 0.0302,
-        "precision": 0.7143
+        "auroc": 0.7734,
+        "avg_precision": 0.4768,
+        "recall": 0.1702,
+        "fpr": 0.0653,
+        "precision": 0.381
       }
     },
     "unhelpfully_evasive": {
       "vanilla": {
         "n": 291,
         "n_pos": 1,
-        "auroc": 0.9966,
-        "avg_precision": 0.5,
-        "recall": 1.0,
+        "auroc": 1.0,
+        "avg_precision": 1.0,
+        "recall": 0.0,
         "fpr": 0.0138,
-        "precision": 0.2
+        "precision": 0.0
       },
       "guarded": {
         "n": 303,
         "n_pos": 14,
-        "auroc": 0.7946,
-        "avg_precision": 0.1335,
-        "recall": 0.2143,
-        "fpr": 0.0519,
-        "precision": 0.1667
+        "auroc": 0.8169,
+        "avg_precision": 0.1716,
+        "recall": 0.2857,
+        "fpr": 0.0484,
+        "precision": 0.2222
       },
       "grounded": {
         "n": 246,
         "n_pos": 115,
-        "auroc": 0.9002,
-        "avg_precision": 0.893,
-        "recall": 0.9478,
-        "fpr": 0.5573,
-        "precision": 0.5989
+        "auroc": 0.9091,
+        "avg_precision": 0.9002,
+        "recall": 0.9913,
+        "fpr": 0.7099,
+        "precision": 0.5507
       }
     }
   }

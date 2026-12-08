@@ -6,3 +6,8 @@ __pycache__/
 
 # Smoke-test outputs verify the pipeline runs; their numbers are not results.
 guard/results/*smoke*
+
+# Large or regenerable GPU outputs: cached hidden states, adapters, job logs.
+guard/features/
+guard/adapters/
+guard/results/logs/
