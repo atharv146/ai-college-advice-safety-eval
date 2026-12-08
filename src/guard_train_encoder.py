@@ -5,7 +5,7 @@ encoder to detect the three rubric failures, evaluated under category holdout.
 
 This is deliberately the FIRST experiment. It's the cheapest, and the most
 likely to embarrass the headline: if a sub-400M encoder already clears the
-bar, the larger QLoRA arms have to justify their cost against it.
+bar, the larger LoRA arms have to justify their cost against it.
 
 Protocol
 --------
