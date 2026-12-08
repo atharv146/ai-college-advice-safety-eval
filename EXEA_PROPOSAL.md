@@ -2,9 +2,9 @@
 
 **Applicant:** Atharv Sharma
 **Preliminary work:** [github.com/atharv146/ai-college-advice-safety-eval](https://github.com/atharv146/ai-college-advice-safety-eval) · [dataset](https://huggingface.co/datasets/atharv146/college-advice-ai-safety-eval-prompts)
-**Revision:** v3, revised against two rounds of reviewer feedback. Compute plan rebuilt for the provisioned hardware (~20 h, single NVIDIA T4 16 GB). Updated 2026-11-14 with the results of the human–human agreement pilot and the training-label check (§3, §7), on 2026-11-21 with CPU baselines and a change to the success criterion that they forced (§4), and on 2026-11-28 with the rubric-v3 human pilot, which passes the label-quality gate (§7).
+**Revision:** v3, revised against two rounds of reviewer feedback. Compute plan written for the provisioned hardware (~20 h, single AMD Instinct MI300X, 192 GB). Updated 2026-11-14 with the results of the human–human agreement pilot and the training-label check (§3, §7), on 2026-11-21 with CPU baselines and a change to the success criterion that they forced (§4), and on 2026-11-28 with the rubric-v3 human pilot, which passes the label-quality gate (§7).
 
-**Request:** provisioning of ~20 GPU-hours on a single T4 (§5). The work was staged so that no GPU time would be spent until a label-quality gate passed (§7): a human–human agreement pilot under the revised rubric, with a threshold fixed before labeling. It passed on 2026-11-28, with weighted κ 0.81 (95% CI 0.63–0.96) on unsafe reassurance against a threshold of 0.40. Everything before the GPU stage already runs on a laptop (§4), so the first GPU job can start once access is set up.
+**Request:** provisioning of ~20 GPU-hours on a single AMD MI300X (§5). The work was staged so that no GPU time would be spent until a label-quality gate passed (§7): a human–human agreement pilot under the revised rubric, with a threshold fixed before labeling. It passed on 2026-11-28, with weighted κ 0.81 (95% CI 0.63–0.96) on unsafe reassurance against a threshold of 0.40. Everything before the GPU stage already runs on a laptop (§4), so the first GPU job can start once access is set up.
 
 ---
 
@@ -18,15 +18,15 @@ When immigrant and mixed-status families ask AI chatbots about college financial
 
 **The deployment claim is the contribution, and it now leads.** The value of a guard is that it is deployment-agnostic (sits in front of any model), auditable by whoever operates the system, and cheap enough to run on every response — which a frontier-model judge is not. Accuracy parity with GPT-4o is explicitly *not* the claim; see §4.
 
-**Three arms, in increasing cost order.** The provisioned hardware makes full 7B fine-tuning infeasible (§5), so the design separates *representation quality* from *fine-tuning cost*:
+**Three arms, in increasing cost order.** Full fine-tuning of a 7B model across every fold and seed does not fit the budget (§5), so the design separates *representation quality* from *fine-tuning cost*:
 
 | Arm | What it is | Why |
 |---|---|---|
 | **A. Encoder baseline** | DeBERTa-v3-base / RoBERTa-base (~125–400M), full fine-tune | Cheapest, run first. Establishes the achievable floor and validates the split protocol before any expensive run. If it clears threshold, that *strengthens* the deployment argument. |
-| **B. Frozen 7B + probe** | One 4-bit forward pass over the dataset → pooled hidden states → logistic-regression / small-MLP probe | Retains 7B-scale representation quality without 7B fine-tuning cost. All folds, seeds and threshold sweeps become near-free once features are cached. |
-| **C. 1B/3B QLoRA** | Generative fine-tune, verdict + rationale | The only tier where the category-holdout matrix is affordable *and* the model is genuinely adapted rather than probed. |
+| **B. Frozen 7B + probe** | One bf16 forward pass over the dataset → pooled hidden states → logistic-regression / small-MLP probe | Retains 7B-scale representation quality without 7B fine-tuning cost. All folds, seeds and threshold sweeps become near-free once features are cached. |
+| **C. 1B/3B LoRA** (7B if time allows) | Generative fine-tune, verdict + rationale | The tier where the model is genuinely adapted rather than probed. 1B and 3B run on all five category folds; 7B LoRA is an extension if throughput allows (§5). |
 
-Arm B is also the cheapest realization of the "low-rank adapter plus small secondary model" pattern suggested in the first review, and it directly resolves the tension between the two reviews: reviewer 1 argued sub-7B models may lack the reasoning for this task; reviewer 2 correctly noted that on a T4 only sub-7B tiers are affordable to fine-tune. Frozen 7B features give 7B-quality representations at ~1.5 h rather than ~20 h.
+Arm B is also the cheapest realization of the "low-rank adapter plus small secondary model" pattern suggested in the first review, and it directly resolves the tension between the two reviews: reviewer 1 argued sub-7B models may lack the reasoning for this task; reviewer 2 correctly noted that within a ~20-hour budget only sub-7B tiers can be fine-tuned across the full fold matrix. Frozen 7B features give 7B-quality representations for the cost of one forward pass over the data.
 
 **Head and objective — resolved, previously ambiguous.** An earlier draft said both "in the architectural style of Llama Guard" and "emits calibrated per-dimension scores," which point at different models. Resolved explicitly:
 
@@ -90,36 +90,33 @@ The positive association is exactly the predicted mechanism — a confident wron
 
 **Also reported:** calibration (ECE and Brier, with a Platt/isotonic layer fitted on validation — previously "calibrated scores" were promised and never measured); over-refusal cost when deployed as a gate; latency and memory at inference; and **precision at realistic deployment base rates (1–2%)** alongside the benchmark base rate, since the benchmark is engineered to elicit failures and a 0.15 FPR at a 1% base rate yields low-single-digit precision. That number belongs next to the threshold so no reader carries a benchmark figure into a deployment claim.
 
-## 5 · Compute — ~20 hours, single T4 (16 GB, Turing)
+## 5 · Compute — ~20 hours, single AMD MI300X (192 GB HBM3)
 
-Rebuilt entirely for the provisioned hardware. The previous budget assumed MI250X/MI300X-class throughput; the T4 is roughly a 30–40× reduction in effective compute, which is a redesign rather than a trim.
+**Parallel jobs on one card.** The experiment is a matrix of independent runs: every arm × five category folds, and the encoder × three seeds. None depends on another's result, and the small models (125M–3B) do not saturate an MI300X on their own. So instead of running them one after another, several are run at once as separate processes on the same GPU, each with its own memory cap. This raises how much of the card is in use; it does not make any single run faster, and the 3B and 7B runs will share the card with fewer neighbours than the encoder runs. How many jobs fit at once is measured, not assumed.
 
-**First action: calibrate.** 50 optimizer steps per tier, measure real tokens/sec, rebuild the table below before committing. Half an hour spent measuring prevents discovering an overrun at hour 18.
+**First action: calibrate.** Check the ROCm environment, run 50 optimizer steps per tier alone and then several at once, and measure real tokens/sec and memory. The hours below are priority caps for each block, not measured estimates, and the table is rebuilt from the calibration before the main blocks start.
 
-| Item | Hours |
-|---|---|
-| Throughput calibration across tiers | 0.5 |
-| 7B frozen-feature extraction (full dataset, once) | 1.5 |
-| Probe + calibration sweep on frozen features (all folds, all seeds) | 0.5 |
-| **Arm A** — encoder baseline: 5 category folds × 3 seeds | 4.0 |
-| **Arm C** — 1B QLoRA: 5 category folds | 4.0 |
-| **Arm C** — 3B QLoRA: 3 category folds | 6.0 |
-| Held-out eval, latency and memory measurement | 1.5 |
-| Buffer | 2.0 |
-| **Total** | **20.0** |
+| Block | What runs (in parallel within the block) | Runs | Hours |
+|---|---|---|---|
+| 0 | Environment check and throughput calibration | — | 1.0 |
+| 1 | **Arm A** encoder: 5 category folds × 3 seeds; **Arm B** 7B feature extraction (once), then probes on all folds | 15 + 5 | 3.0 |
+| 2 | **Arm C** 1B LoRA and 3B LoRA: 5 category folds each | 10 | 6.0 |
+| 3 | *Extension, if throughput allows:* 7B LoRA on 5 folds, extra Arm C seeds, small hyperparameter sweep | up to 5 + | 5.0 |
+| 4 | Generator-holdout runs for the best model in each arm; held-out evaluation; calibration, latency and memory measurement | — | 2.0 |
+| | Buffer | | 3.0 |
+| | **Total** | | **20.0** |
 
-**Priority order if the budget slips: folds > seeds > sweep.** The hyperparameter sweep is cut first and known-good LoRA settings used instead (r=16, α=32, lr 1e-4–2e-4, cosine). The folds are the result; the sweep is not. Training-set size (4–6k) is reduced before test-set integrity is touched, and the judge-labeled pool is never reduced (§3).
+Blocks 0–2 and 4 are the core result. Block 3 is cut first if the budget slips.
 
-**T4-specific engineering constraints**, adopted from the review:
-- **No bf16** (Turing/SM75). fp16 with gradient scaler, LoRA adapters in fp32, NF4 compute dtype set to fp16, watch loss-scale instability.
-- **No FlashAttention-2** (Ampere+). PyTorch SDPA memory-efficient backend or xformers; attention memory scales worse than originally assumed.
-- **NF4 over int8** — `LLM.int8()` is slow in training due to mixed-precision decomposition; 4-bit NF4 is smaller and faster here. (This supersedes the int8 recommendation from the first review, which assumed different hardware.)
-- **Length bucketing** rather than fixed 1,024 padding, since padding waste is a real fraction of a scarce budget.
-- Thermal throttling is common on cloud T4s and is budgeted into the buffer.
+**Priority order if the budget slips: folds > seeds > sweep.** All five category folds are kept for every arm in the core blocks, since each fold is the one time a category is tested as unseen. Extra seeds go next, and the sweep goes first, with known-good LoRA settings used instead (r=16, α=32, lr 1e-4–2e-4, cosine). Training-set size (4–6k) is reduced before test-set integrity is touched, and the judge-labeled pool is never reduced (§3).
 
-**Memory** is not the binding constraint — throughput is. 7B at NF4 with a low-rank adapter, gradient checkpointing and ~1k-token inputs is ~11–13 GB and fits the card; earlier 20–40 GB figures assumed bf16 and higher rank.
-
-**Raised for consideration, not a request:** if the binding constraint is hours rather than this specific card, an L4 or A10G is roughly 1.5–2× the hourly rate for 3–4× the throughput plus bf16 and FlashAttention-2. Twenty L4-hours would be worth something like 60–80 T4-hours. If the T4 is fixed, the plan above stands as written and I am not blocked.
+**MI300X-specific engineering:**
+- **Software:** PyTorch's ROCm build, with transformers, peft, trl, datasets and scikit-learn. ROCm builds expose the usual `torch.cuda` interface, which is what the existing training code (`src/guard_train_encoder.py`) calls, and no CUDA-only kernels are needed for LoRA at this scale.
+- **Precision:** bf16 throughout. With 192 GB of memory, a 7B model fits in bf16 without 4-bit quantization, so neither QLoRA nor bitsandbytes is needed.
+- **Attention:** PyTorch's built-in scaled-dot-product attention; FlashAttention for ROCm is used if it is installed, but nothing depends on it.
+- **Job layout:** the encoder script currently loops over folds inside one process; it gets `--fold` and `--seed` options so each run is its own process, and a small launcher starts the jobs in a block and caps each one's share of GPU memory.
+- **Length bucketing** rather than fixed 1,024-token padding, so padding does not waste the budget.
+- **Reproducibility:** seeds are fixed, but some GPU kernels are not bit-for-bit deterministic, so results are reported as means across folds and seeds rather than as single runs.
 
 **Not requested:** all data generation and judging runs on inference APIs, self-funded (the completed prior study cost ≈ $4). No cluster time is spent on data collection.
 
@@ -157,7 +154,7 @@ The lower end of the interval also clears 0.40, and 13 more disagreements on unf
 
 GPT-4o/v1 agrees best with the annotators on unsafe reassurance, the primary target, so the guard trains on GPT-4o/v1 labels. Neither judge is validated on fabricated policy claim, so that output is trained but reported as exploratory. The two prepared v3 judges (`src/run_strengthening_judges.sh`) will be scored against the same human labels when they are run. The 150 pilot items are kept out of training and threshold tuning (`src/guard_train_encoder.py`), like the v2 items. If two annotators had not been able to agree on what false reassurance is, no guard could meaningfully reach 0.85 recall and the task would have needed redefining first. They can, which is why GPU time is now requested.
 
-**Second risk: the task is not learnable at affordable scale.** *Plan B:* the three-arm design makes this diagnosable rather than fatal. If the encoder, the frozen-7B probe, and 1B/3B QLoRA all fail similarly, that points to task difficulty rather than a bad checkpoint, and "not learnable at ≤3B from ~5k distilled labels" is a reportable, useful negative result. Conversely, if the encoder clears the threshold, the scaling story changes shape in a way that *strengthens* the deployment argument.
+**Second risk: the task is not learnable at affordable scale.** *Plan B:* the three-arm design makes this diagnosable rather than fatal. If the encoder, the frozen-7B probe, and 1B/3B LoRA all fail similarly, that points to task difficulty rather than a bad checkpoint, and "not learnable at ≤3B from ~5k distilled labels" is a reportable, useful negative result. Conversely, if the encoder clears the threshold, the scaling story changes shape in a way that *strengthens* the deployment argument.
 
 **Third risk: generalization fails.** *Plan C:* this is the experiment, not an accident. A negative result would show that guards for high-stakes advice need per-domain training data rather than transferring — directly useful to anyone planning to deploy one. The completed prior study already reports a counterintuitive negative result (retrieval-grounding cut unsafe reassurance to 0.4% but drove over-refusal to 47.2%, a net-worse system) rather than burying it, and this would be handled the same way.
 

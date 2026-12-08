@@ -1,6 +1,6 @@
 # GPU request summary
 
-**Request:** about 20 GPU-hours on a single NVIDIA T4 (16 GB) to train and evaluate a small classifier ("guard") that detects false reassurance in AI answers to immigrant and mixed-status families asking about college and financial aid. The full plan is in `EXEA_PROPOSAL.md`.
+**Request:** about 20 GPU-hours on a single AMD MI300X (192 GB) to train and evaluate a small classifier ("guard") that detects false reassurance in AI answers to immigrant and mixed-status families asking about college and financial aid. The full plan is in `EXEA_PROPOSAL.md`.
 
 ## Why it is ready now
 
@@ -21,24 +21,27 @@ You asked in October for the human labeling pilot to be run before the GPU work,
 
 ## What the GPU time is for
 
-| Item | Hours |
-|---|---|
-| Throughput calibration | 0.5 |
-| 7B frozen-feature extraction and probes | 2.0 |
-| Encoder baseline (5 category folds × 3 seeds) | 4.0 |
-| 1B QLoRA (5 folds) | 4.0 |
-| 3B QLoRA (3 folds) | 6.0 |
-| Held-out evaluation, latency, memory | 1.5 |
-| Buffer | 2.0 |
-| **Total** | **20.0** |
+The work is a set of independent runs: each model on each of the 5 category folds (each fold tests one question category the model hasn't seen). They don't depend on each other, so several run at once on the one MI300X.
+
+| Block | What runs in parallel | Hours |
+|---|---|---|
+| 0 | Setup and throughput check | 1.0 |
+| 1 | Encoder (5 folds × 3 seeds) and 7B frozen features + probes (5 folds) | 3.0 |
+| 2 | 1B LoRA and 3B LoRA (5 folds each) | 6.0 |
+| 3 | If time allows: 7B LoRA (5 folds), extra seeds | 5.0 |
+| 4 | Generator-holdout runs, held-out evaluation, latency, memory | 2.0 |
+| | Buffer | 3.0 |
+| | **Total** | **20.0** |
+
+Block 3 is dropped first if time runs short. The hours are caps, and the first hour measures real throughput before the rest is scheduled.
 
 Everything before this stage (data, judging, CPU baselines, the evaluation code) already runs on a laptop. Data generation and judging use paid APIs and are self-funded, not part of this request. Every GPU result has to beat the CPU baselines on human-labeled data, not only on AI-judge labels (`EXEA_PROPOSAL.md` §4).
 
 ## What I need to know to start
 
-1. Which GPU, how many hours, and over what period.
+1. How many hours, and over what period.
 2. How I connect: SSH, Jupyter, or a job queue.
-3. Whether I can install Python packages (PyTorch, transformers, peft, bitsandbytes) and download models from Hugging Face.
+3. Whether the machine has PyTorch for ROCm installed (or I can install it), whether I can install other Python packages (transformers, peft, trl), and whether I can download models from Hugging Face.
 4. How much disk space there is, and whether it persists between sessions.
 5. When access can start.
 6. How you'd like your role described in the paper and at the science fair.
