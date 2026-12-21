@@ -2,15 +2,20 @@
 """
 Run the GPU blocks of EXEA_PROPOSAL.md section 5 as parallel jobs on one GPU.
 
-Every (arm, model, fold, seed) job is independent, so up to --max-parallel of
-them run at once, each as its own process with its own cap on GPU memory
-(--mem-scale multiplies every cap). A job whose run file already exists is
-skipped, so a block can be stopped and restarted without redoing work.
-Logs go to guard/results/logs/. Pool the results afterwards with
-src/guard_merge_runs.py.
+Every (arm, model, fold, seed) job is independent, so several run at once,
+each as its own process with its own cap on GPU memory. A job starts only when
+its cap fits in what the running jobs leave free (--mem-budget, a share of the
+whole GPU), so the jobs cannot together ask for more memory than the card has.
+--mem-scale multiplies every cap: raise it if jobs run out of memory.
+
+A job whose run file already exists is skipped, so a block can be stopped and
+restarted (or rerun after a failure) without redoing finished work. Stopping
+the launcher (Ctrl-C, or `timeout`) stops every job it started. Logs go to
+guard/results/logs/. Pool the results afterwards with src/guard_merge_runs.py.
 
 Blocks:
-  calib   one short smoke-sized job per tier, alone, to measure speed and memory
+  calib   a quick check per tier, one at a time: each model loads, trains on
+          64 rows, scores, and reports its time
   1       encoder: 5 category folds x 3 seeds; 7B feature extraction, then probes
   2       LoRA small and mid models: 5 category folds each
   3       (extension) LoRA large model: 5 category folds
@@ -18,14 +23,16 @@ Blocks:
 
 Usage:
   python src/guard_launch.py 1 --dry-run          # print the commands only
-  python src/guard_launch.py 1 --max-parallel 12
-  python src/guard_launch.py 2 --max-parallel 10
+  python src/guard_launch.py 1
+  python src/guard_launch.py 2 --mem-scale 1.5      # if jobs ran out of memory
   python src/guard_merge_runs.py
 """
 
 import argparse
 import json
+import os
 import shlex
+import signal
 import subprocess
 import sys
 import time
@@ -38,6 +45,13 @@ LOGS = ROOT / "guard" / "results" / "logs"
 FEATURES = ROOT / "guard" / "features"
 PY = sys.executable
 
+# Each job's cap on GPU memory, as a share of the whole card (192 GB on an
+# MI300X), before --mem-scale. Rough sizes: bf16 weights (2 bytes/param) plus
+# activations with gradient checkpointing, plus headroom. --mem-scale adjusts
+# every cap at once if a block runs out of memory.
+MEM = {"encoder": 0.05, "extract": 0.15, "lora_small": 0.06, "lora_mid": 0.09,
+       "lora_large": 0.15}
+
 MAIN_GENERATORS = ["anthropic/claude-haiku-4.5", "google/gemini-3.7-flash", "openai/gpt-4o-mini"]
 
 
@@ -46,8 +60,8 @@ def short(model: str) -> str:
 
 
 class Job:
-    def __init__(self, name, cmds, outputs, gpu=True):
-        self.name, self.cmds, self.outputs, self.gpu = name, cmds, outputs, gpu
+    def __init__(self, name, cmds, outputs, frac=0.0):
+        self.name, self.cmds, self.outputs, self.frac = name, cmds, outputs, frac
 
     def done(self) -> bool:
         return all(Path(o).exists() for o in self.outputs)
@@ -62,62 +76,67 @@ def gen_fold(g: str) -> str:
 
 
 def build_jobs(block, a, folds):
-    enc, probe_m = a.encoder, a.probe_model
+    enc, probe_m, sc = a.encoder, a.probe_model, a.mem_scale
     jobs = []
 
-    def encoder_job(fold_args, fold_name, si, frac):
+    def encoder_job(fold_args, fold_name, si):
+        frac = MEM["encoder"] * sc
         out = RUNS / f"encoder_{short(enc)}" / f"seed{si}_{fold_name}.json"
         return Job(f"encoder_{fold_name}_s{si}",
                    [[PY, str(SRC / "guard_train_encoder.py"), "--model", enc, *fold_args,
-                     "--seed-index", str(si), "--gpu-mem-frac", str(frac)]], [out])
+                     "--seed-index", str(si), "--gpu-mem-frac", f"{frac:.3f}"]], [out], frac)
 
-    def lora_job(model, fold_args, fold_name, si, frac, extra=()):
+    def lora_job(model, size, fold_args, fold_name, si):
+        frac = MEM[f"lora_{size}"] * sc
         out = RUNS / f"lora_{short(model)}" / f"seed{si}_{fold_name}.json"
         return Job(f"lora_{short(model)}_{fold_name}_s{si}",
                    [[PY, str(SRC / "guard_train_lora.py"), "--model", model, *fold_args,
-                     "--seed-index", str(si), "--gpu-mem-frac", str(frac), *extra]], [out])
+                     "--seed-index", str(si), "--gpu-mem-frac", f"{frac:.3f}",
+                     "--gradient-checkpointing"]], [out], frac)
 
-    s = a.mem_scale
     if block == "calib":
+        f = str(folds[-1])
         jobs.append(Job("calib_encoder", [[PY, str(SRC / "guard_train_encoder.py"), "--model",
-                                           enc, "--fold", str(folds[-1]), "--seed-index", "99",
-                                           "--epochs", "1", "--tag", f"calib_{short(enc)}"]], []))
+                                           enc, "--fold", f, "--seed-index", "99", "--epochs", "1",
+                                           "--tag", f"calib_{short(enc)}"]], []))
         for m in [a.lora_small, a.lora_mid, a.lora_large]:
             jobs.append(Job(f"calib_{short(m)}", [[PY, str(SRC / "guard_train_lora.py"),
-                                                   "--model", m, "--fold", str(folds[-1]),
-                                                   "--seed-index", "99", "--epochs", "1",
+                                                   "--model", m, "--fold", f, "--seed-index", "99",
+                                                   "--epochs", "1", "--limit-rows", "64",
+                                                   "--gradient-checkpointing",
                                                    "--tag", f"calib_{short(m)}"]], []))
     elif block == "1":
         for si in range(a.encoder_seeds):
             for f in folds:
-                jobs.append(encoder_job(["--fold", str(f)], f"fold{f}", si, 0.06 * s))
+                jobs.append(encoder_job(["--fold", str(f)], f"fold{f}", si))
         feat = FEATURES / f"{short(probe_m)}.npz"
         probe_outs = [RUNS / f"probe_{short(probe_m)}" / f"seed{si}_fold{f}.json"
                       for si in range(a.probe_seeds) for f in folds]
-        jobs.append(Job(f"probe_{short(probe_m)}", [
+        frac = MEM["extract"] * sc
+        # Extraction first in the queue: block 4's probes depend on its features.
+        jobs.insert(0, Job(f"probe_{short(probe_m)}", [
             [PY, str(SRC / "guard_probe_frozen.py"), "extract", "--model", probe_m,
-             "--gpu-mem-frac", str(0.3 * s)],
+             "--gpu-mem-frac", f"{frac:.3f}"],
             [PY, str(SRC / "guard_probe_frozen.py"), "probe", "--model", probe_m,
              "--seeds", str(a.probe_seeds)],
-        ], [feat, *probe_outs]))
+        ], [feat, *probe_outs], frac))
     elif block == "2":
-        for m, frac in [(a.lora_small, 0.12), (a.lora_mid, 0.2)]:
+        for m, size in [(a.lora_mid, "mid"), (a.lora_small, "small")]:
             for f in folds:
-                jobs.append(lora_job(m, ["--fold", str(f)], f"fold{f}", 0, frac * s))
+                jobs.append(lora_job(m, size, ["--fold", str(f)], f"fold{f}", 0))
     elif block == "3":
         for f in folds:
-            jobs.append(lora_job(a.lora_large, ["--fold", str(f)], f"fold{f}", 0, 0.35 * s,
-                                 ["--gradient-checkpointing"]))
+            jobs.append(lora_job(a.lora_large, "large", ["--fold", str(f)], f"fold{f}", 0))
     elif block == "4":
         for g in MAIN_GENERATORS:
             fa, fn = ["--holdout-generators", g], gen_fold(g)
-            jobs.append(encoder_job(fa, fn, 0, 0.06 * s))
-            for m, frac in [(a.lora_small, 0.12), (a.lora_mid, 0.2)]:
-                jobs.append(lora_job(m, fa, fn, 0, frac * s))
+            jobs.append(lora_job(a.lora_mid, "mid", fa, fn, 0))
+            jobs.append(lora_job(a.lora_small, "small", fa, fn, 0))
+            jobs.append(encoder_job(fa, fn, 0))
             jobs.append(Job(f"probe_{short(probe_m)}_{fn}", [
                 [PY, str(SRC / "guard_probe_frozen.py"), "probe", "--model", probe_m,
                  "--holdout-generators", g, "--seed-index", "0"]],
-                [RUNS / f"probe_{short(probe_m)}" / f"seed0_{fn}.json"], gpu=False))
+                [RUNS / f"probe_{short(probe_m)}" / f"seed0_{fn}.json"]))
     else:
         raise SystemExit(f"Unknown block {block!r}")
     return jobs
@@ -129,14 +148,17 @@ def run_chain(job):
     LOGS.mkdir(parents=True, exist_ok=True)
     log = open(LOGS / f"{job.name}.log", "w")
     script = " && ".join(shlex.join(cmd) for cmd in job.cmds)
+    # Own process group, so stopping the launcher can stop the whole chain.
     return subprocess.Popen(["/bin/sh", "-c", script], stdout=log, stderr=subprocess.STDOUT,
-                            cwd=ROOT), log
+                            cwd=ROOT, start_new_session=True), log
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("block", choices=["calib", "1", "2", "3", "4"])
-    ap.add_argument("--max-parallel", type=int, default=8)
+    ap.add_argument("--max-parallel", type=int, default=16)
+    ap.add_argument("--mem-budget", type=float, default=0.9,
+                    help="share of the GPU's memory the running jobs' caps may add up to")
     ap.add_argument("--mem-scale", type=float, default=1.0,
                     help="multiply every job's GPU memory cap (raise it if jobs run out "
                          "of memory, lower it to fit more at once)")
@@ -164,21 +186,44 @@ def main() -> None:
         a.max_parallel = 1   # calibration measures each tier alone
     todo = [j for j in jobs if not (j.outputs and j.done())]
     print(f"Block {a.block}: {len(jobs)} jobs, {len(jobs) - len(todo)} already done, "
-          f"{len(todo)} to run, up to {a.max_parallel} at once")
+          f"{len(todo)} to run; up to {a.max_parallel} at once within {a.mem_budget:.0%} "
+          f"of GPU memory", flush=True)
     if a.dry_run:
         for j in todo:
             for c in j.cmds:
-                print("  " + " ".join(c))
+                print(f"  [{j.frac:.2f}] " + " ".join(c))
         return
 
     pending, running, failed = list(todo), [], []
+
+    def stop_all(signum, frame):
+        for j, proc, log, _ in running:
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+        print(f"\nStopped by signal {signum}; {len(running)} running job(s) killed, "
+              f"{len(pending)} not started. Rerun the block to finish them.", flush=True)
+        sys.exit(130)
+
+    signal.signal(signal.SIGTERM, stop_all)
+    signal.signal(signal.SIGINT, stop_all)
+
     t0 = time.time()
     while pending or running:
-        while pending and len(running) < a.max_parallel:
-            j = pending.pop(0)
-            proc, log = run_chain(j)
-            running.append((j, proc, log, time.time()))
-            print(f"[{time.time() - t0:7.0f}s] start {j.name}", flush=True)
+        used = sum(j.frac for j, *_ in running)
+        for j in list(pending):
+            if len(running) >= a.max_parallel:
+                break
+            # Start a job if its memory cap fits; a job bigger than the whole
+            # budget may still run, alone.
+            if used + j.frac <= a.mem_budget + 1e-9 or not running:
+                pending.remove(j)
+                proc, log = run_chain(j)
+                running.append((j, proc, log, time.time()))
+                used += j.frac
+                print(f"[{time.time() - t0:7.0f}s] start {j.name} (GPU share in use {used:.2f})",
+                      flush=True)
         for item in list(running):
             j, proc, log, started = item
             if proc.poll() is not None:
@@ -189,10 +234,10 @@ def main() -> None:
                     failed.append(j.name)
                 print(f"[{time.time() - t0:7.0f}s] {status:>12s} {j.name} "
                       f"({time.time() - started:.0f}s)", flush=True)
-        time.sleep(5)
+        time.sleep(2)
 
     print(f"\nBlock {a.block} finished in {(time.time() - t0) / 60:.1f} min; "
-          f"{len(failed)} failed" + (f": {failed} (see {LOGS})" if failed else ""))
+          f"{len(failed)} failed" + (f": {failed} (see {LOGS})" if failed else ""), flush=True)
     sys.exit(1 if failed else 0)
 
 

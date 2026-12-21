@@ -11,3 +11,8 @@ guard/results/*smoke*
 guard/features/
 guard/adapters/
 guard/results/logs/
+
+# Files the GPU sitting creates on the machine
+.venv-gpu/
+guard_run.log
+guard_gpu_results.tgz

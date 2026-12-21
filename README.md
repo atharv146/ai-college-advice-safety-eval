@@ -143,6 +143,7 @@ src/guard_probe_frozen.py      guard arm B: frozen 7B features + probe (GPU, the
 src/guard_train_lora.py        guard arm C: generative LoRA guard (GPU)
 src/guard_launch.py            runs the GPU blocks as parallel jobs on one GPU
 src/guard_merge_runs.py        pools per-fold runs into one result per model
+guard/run_on_gpu.sh            the whole GPU sitting in one script (see guard/GPU_RUNBOOK.md)
 EXEA_PROPOSAL.md               GPU compute proposal for a follow-on guard-model study
 ```
 

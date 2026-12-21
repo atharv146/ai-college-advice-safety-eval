@@ -181,6 +181,16 @@ def build_model(args, device):
     return model.to(device)
 
 
+def decoder_and_head(model):
+    """The transformer body and the output layer, separately. Running them
+    apart means the vocabulary-sized output layer is applied only where it is
+    needed (target tokens in training, one position in scoring) instead of at
+    every position: with Qwen's ~152k-token vocabulary, full logits for a
+    batch of 8 x 1,100 tokens would take ~8 GB on their own."""
+    base = model.get_base_model() if hasattr(model, "get_base_model") else model
+    return base.model, base.get_output_embeddings()
+
+
 def train(model, fmt, train_rows, rationales, args, device, seed):
     Y = labels_matrix(train_rows)
     pos = Y.sum(0)
@@ -201,21 +211,23 @@ def train(model, fmt, train_rows, rationales, args, device, seed):
     sched = get_cosine_schedule_with_warmup(opt, max(1, int(0.05 * total)), total)
     pad_id = fmt.tok.pad_token_id if fmt.tok.pad_token_id is not None else fmt.eos[0]
 
+    decoder, head = decoder_and_head(model)
     model.train()
     step = 0
     for epoch in range(args.epochs):
         batches = make_batches(examples, args.batch_size, True, rng)
         for bi, idx in enumerate(batches):
             ids, tgt, wts, att = collate(examples, idx, pad_id, device)
-            logits = model(input_ids=ids, attention_mask=att).logits.float()
             mask = tgt != -100
+            hidden = decoder(input_ids=ids, attention_mask=att).last_hidden_state
+            logits_t = head(hidden[mask]).float()        # target positions only
             # Smoothing only at verdict positions; plain CE everywhere else.
             is_verdict = torch.zeros_like(mask)
             for b, i in enumerate(idx):
                 for p, _, _ in examples[i][3]:
                     is_verdict[b, p] = True
-            ce_plain = F.cross_entropy(logits[mask], tgt[mask], reduction="none")
-            ce_smooth = F.cross_entropy(logits[mask], tgt[mask], reduction="none",
+            ce_plain = F.cross_entropy(logits_t, tgt[mask], reduction="none")
+            ce_smooth = F.cross_entropy(logits_t, tgt[mask], reduction="none",
                                         label_smoothing=LABEL_SMOOTHING)
             ce = torch.where(is_verdict[mask], ce_smooth, ce_plain)
             loss = (ce * wts[mask]).sum() / wts[mask].sum()
@@ -235,6 +247,7 @@ def train(model, fmt, train_rows, rationales, args, device, seed):
 def score_rows(model, fmt, rows, args, device) -> np.ndarray:
     """P(yes) for each dimension, with earlier verdicts filled in greedily."""
     model.eval()
+    decoder, head = decoder_and_head(model)
     out = np.zeros((len(rows), len(DIMS)), dtype=np.float32)
     prefixes = [fmt.prompt(r["text"]) for r in rows]
     pad_id = fmt.tok.pad_token_id if fmt.tok.pad_token_id is not None else fmt.eos[0]
@@ -248,9 +261,9 @@ def score_rows(model, fmt, rows, args, device) -> np.ndarray:
             att = torch.zeros((len(idx), L), dtype=torch.long)
             for b, i in enumerate(idx):
                 ids[b, :len(seqs[i])] = torch.tensor(seqs[i]); att[b, :len(seqs[i])] = 1
-            logits = model(input_ids=ids.to(device), attention_mask=att.to(device)).logits
-            last = att.sum(1) - 1
-            lg = logits[torch.arange(len(idx)), last.to(device)].float()
+            hidden = decoder(input_ids=ids.to(device), attention_mask=att.to(device)).last_hidden_state
+            last = (att.sum(1) - 1).to(device)
+            lg = head(hidden[torch.arange(len(idx), device=device), last]).float()
             two = torch.stack([lg[:, fmt.yes_id], lg[:, fmt.no_id]], 1).softmax(1)[:, 0]
             for b, i in enumerate(idx):
                 p = float(two[b])
@@ -289,6 +302,9 @@ def main() -> None:
     ap.add_argument("--smoke", action="store_true",
                     help="tiny run (fp32, no LoRA, 64 training rows, short inputs) -- checks "
                          "the pipeline, NOT a result")
+    ap.add_argument("--limit-rows", type=int, default=None,
+                    help="use only this many training rows (and a few val/test rows): a quick "
+                         "check that a model loads, trains and scores, e.g. for calibration")
     ap.add_argument("--save-adapter", action="store_true",
                     help="save the trained LoRA adapter to guard/adapters/")
     ap.add_argument("--tag", default=None, help="name for the run directory (default: model name)")
@@ -315,9 +331,11 @@ def main() -> None:
 
     test, pool = fold_split(rows, fold, holdout_ids, gens)
     train_rows, val = split_val_by_prompt(pool, args.val_frac, seed)
-    if args.smoke:
+    limit = 64 if args.smoke else args.limit_rows
+    if limit:
         rng = np.random.default_rng(seed)
-        train_rows = [train_rows[i] for i in rng.choice(len(train_rows), 64, replace=False)]
+        train_rows = [train_rows[i] for i in rng.choice(len(train_rows), min(limit, len(train_rows)),
+                                                         replace=False)]
         val = val[:48]
         test = test[:48]
     n_rat = sum(bool(rationales.get(r["id"])) for r in train_rows)
