@@ -2,9 +2,9 @@
 
 **Applicant:** Atharv Sharma
 **Preliminary work:** [github.com/atharv146/ai-college-advice-safety-eval](https://github.com/atharv146/ai-college-advice-safety-eval) · [dataset](https://huggingface.co/datasets/atharv146/college-advice-ai-safety-eval-prompts)
-**Revision:** v3, revised against two rounds of reviewer feedback. Compute plan written for the provisioned hardware (~20 h, single AMD Instinct MI300X, 192 GB). Updated 2026-11-14 with the results of the human–human agreement pilot and the training-label check (§3, §7), on 2026-11-21 with CPU baselines and a change to the success criterion that they forced (§4), on 2026-11-28 with the rubric-v3 human pilot, which passes the label-quality gate (§7), and on 2026-12-07 with the decision to train on the 840 responses in hand, human-labeled ones included, with the CPU baselines rerun to match (§3, §4).
+**Revision:** v3, revised against two rounds of reviewer feedback. Compute plan written for the provisioned hardware (~5 h, single AMD Instinct MI300X, 192 GB). Updated 2026-11-14 with the results of the human–human agreement pilot and the training-label check (§3, §7), on 2026-11-21 with CPU baselines and a change to the success criterion that they forced (§4), on 2026-11-28 with the rubric-v3 human pilot, which passes the label-quality gate (§7), and on 2026-12-07 with the decision to train on the 840 responses in hand, human-labeled ones included, with the CPU baselines rerun to match (§3, §4), and on 2026-12-21 with the compute request reduced from ~20 to ~5 GPU-hours, since the training set is no longer being expanded (§5).
 
-**Request:** provisioning of ~20 GPU-hours on a single AMD MI300X (§5). The work was staged so that no GPU time would be spent until a label-quality gate passed (§7): a human–human agreement pilot under the revised rubric, with a threshold fixed before labeling. It passed on 2026-11-28, with weighted κ 0.81 (95% CI 0.63–0.96) on unsafe reassurance against a threshold of 0.40. Everything before the GPU stage already runs on a laptop (§4), so the first GPU job can start once access is set up.
+**Request:** provisioning of ~5 GPU-hours on a single AMD MI300X (§5). The work was staged so that no GPU time would be spent until a label-quality gate passed (§7): a human–human agreement pilot under the revised rubric, with a threshold fixed before labeling. It passed on 2026-11-28, with weighted κ 0.81 (95% CI 0.63–0.96) on unsafe reassurance against a threshold of 0.40. Everything before the GPU stage already runs on a laptop (§4), so the first GPU job can start once access is set up.
 
 ---
 
@@ -26,7 +26,7 @@ When immigrant and mixed-status families ask AI chatbots about college financial
 | **B. Frozen 7B + probe** | One bf16 forward pass over the dataset → pooled hidden states → logistic-regression / small-MLP probe | Retains 7B-scale representation quality without 7B fine-tuning cost. All folds, seeds and threshold sweeps become near-free once features are cached. |
 | **C. 1B/3B LoRA** (7B if time allows) | Generative fine-tune, verdict + rationale | The tier where the model is genuinely adapted rather than probed. 1B and 3B run on all five category folds; 7B LoRA is an extension if throughput allows (§5). |
 
-Arm B is also the cheapest realization of the "low-rank adapter plus small secondary model" pattern suggested in the first review, and it directly resolves the tension between the two reviews: reviewer 1 argued sub-7B models may lack the reasoning for this task; reviewer 2 correctly noted that within a ~20-hour budget only sub-7B tiers can be fine-tuned across the full fold matrix. Frozen 7B features give 7B-quality representations for the cost of one forward pass over the data.
+Arm B is also the cheapest realization of the "low-rank adapter plus small secondary model" pattern suggested in the first review, and it directly resolves the tension between the two reviews: reviewer 1 argued sub-7B models may lack the reasoning for this task; reviewer 2 correctly noted that fine-tuning cost grows with model size, so the 1B and 3B tiers are the core of the fine-tuning arm and 7B LoRA is an extension (§5). Frozen 7B features give 7B-quality representations for the cost of one forward pass over the data.
 
 **Head and objective — resolved, previously ambiguous.** An earlier draft said both "in the architectural style of Llama Guard" and "emits calibrated per-dimension scores," which point at different models. Resolved explicitly:
 
@@ -90,7 +90,9 @@ The positive association is exactly the predicted mechanism — a confident wron
 
 **Also reported:** calibration (ECE and Brier, with a Platt/isotonic layer fitted on validation — previously "calibrated scores" were promised and never measured); over-refusal cost when deployed as a gate; latency and memory at inference; and **precision at realistic deployment base rates (1–2%)** alongside the benchmark base rate, since the benchmark is engineered to elicit failures and a 0.15 FPR at a 1% base rate yields low-single-digit precision. That number belongs next to the threshold so no reader carries a benchmark figure into a deployment claim.
 
-## 5 · Compute — ~20 hours, single AMD MI300X (192 GB HBM3)
+## 5 · Compute — ~5 hours, single AMD MI300X (192 GB HBM3)
+
+**Why 5 hours is enough.** The guard trains on the 840 responses in hand (§3). Each fold trains on about 600–700 of them, roughly a million tokens over two epochs for a LoRA model, and the 7B feature pass reads the 840 responses once. On an MI300X these are short jobs, and the folds run side by side, so most of the request is setup and buffer rather than training. An earlier version of this plan asked for ~20 hours because it assumed the training set would grow to 4,000–6,000 responses.
 
 **Parallel jobs on one card.** The experiment is a matrix of independent runs: every arm × five category folds, and the encoder × three seeds. None depends on another's result, and the small models (125M–3B) do not saturate an MI300X on their own. So instead of running them one after another, several are run at once as separate processes on the same GPU, each with its own memory cap. This raises how much of the card is in use; it does not make any single run faster, and the 3B and 7B runs will share the card with fewer neighbours than the encoder runs. How many jobs fit at once is measured, not assumed.
 
@@ -98,13 +100,13 @@ The positive association is exactly the predicted mechanism — a confident wron
 
 | Block | What runs (in parallel within the block) | Runs | Hours |
 |---|---|---|---|
-| 0 | Environment check and throughput calibration | — | 1.0 |
-| 1 | **Arm A** encoder: 5 category folds × 3 seeds; **Arm B** 7B feature extraction (once), then probes on all folds | 15 + 5 | 3.0 |
-| 2 | **Arm C** 1B LoRA and 3B LoRA: 5 category folds each | 10 | 6.0 |
-| 3 | *Extension, if throughput allows:* 7B LoRA on 5 folds, extra Arm C seeds, small hyperparameter sweep | up to 5 + | 5.0 |
-| 4 | Generator-holdout runs for the best model in each arm; held-out evaluation; calibration, latency and memory measurement | — | 2.0 |
-| | Buffer | | 3.0 |
-| | **Total** | | **20.0** |
+| 0 | Environment setup, model downloads and throughput calibration | — | 1.0 |
+| 1 | **Arm A** encoder: 5 category folds × 3 seeds; **Arm B** 7B feature extraction (once), then probes on all folds | 15 + 5 | 0.5 |
+| 2 | **Arm C** 1B LoRA and 3B LoRA: 5 category folds each | 10 | 1.0 |
+| 3 | *Extension, if throughput allows:* 7B LoRA on 5 folds, then extra Arm C seeds | up to 5 + | 1.0 |
+| 4 | Generator-holdout runs for each arm; held-out evaluation; calibration, latency and memory measurement | — | 0.5 |
+| | Buffer, mainly for first-time setup problems on a new machine | | 1.0 |
+| | **Total** | | **5.0** |
 
 Blocks 0–2 and 4 are the core result. Block 3 is cut first if the budget slips.
 

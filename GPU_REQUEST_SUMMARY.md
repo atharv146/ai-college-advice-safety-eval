@@ -1,6 +1,6 @@
 # GPU request summary
 
-**Request:** about 20 GPU-hours on a single AMD MI300X (192 GB) to train and evaluate a small classifier ("guard") that detects false reassurance in AI answers to immigrant and mixed-status families asking about college and financial aid. The full plan is in `EXEA_PROPOSAL.md`.
+**Request:** about 5 GPU-hours on a single AMD MI300X (192 GB) to train and evaluate a small classifier ("guard") that detects false reassurance in AI answers to immigrant and mixed-status families asking about college and financial aid. The full plan is in `EXEA_PROPOSAL.md`.
 
 ## Why it is ready now
 
@@ -25,17 +25,17 @@ The work is a set of independent runs: each model on each of 5 category folds. T
 
 | Block | What runs in parallel | Hours |
 |---|---|---|
-| 0 | Setup and throughput check | 1.0 |
-| 1 | Encoder (5 folds × 3 seeds) and 7B frozen features + probes (5 folds) | 3.0 |
-| 2 | 1B LoRA and 3B LoRA (5 folds each) | 6.0 |
-| 3 | If time allows: 7B LoRA (5 folds), extra seeds | 5.0 |
-| 4 | Generator-holdout runs, held-out evaluation, latency, memory | 2.0 |
-| | Buffer | 3.0 |
-| | **Total** | **20.0** |
+| 0 | Setup, model downloads and throughput check | 1.0 |
+| 1 | Encoder (5 folds × 3 seeds) and 7B frozen features + probes (5 folds) | 0.5 |
+| 2 | 1B LoRA and 3B LoRA (5 folds each) | 1.0 |
+| 3 | If time allows: 7B LoRA (5 folds), extra seeds | 1.0 |
+| 4 | Generator-holdout runs, held-out evaluation, latency, memory | 0.5 |
+| | Buffer, mainly for first-time setup problems | 1.0 |
+| | **Total** | **5.0** |
 
 Block 3 is dropped first if time runs short. The hours are caps, and the first hour measures real throughput before the rest is scheduled.
 
-The training data is the 840 responses already generated and labeled, so no new data is needed before the GPU time starts.
+The training data is the 840 responses already generated and labeled, so no new data is needed before the GPU time starts. At that size each job is short, which is why 5 hours is enough.
 
 Everything before this stage (data, judging, CPU baselines, the evaluation code) already runs on a laptop. Data generation and judging use paid APIs and are self-funded, not part of this request. Every GPU result has to beat the CPU baselines on human-labeled data, not only on AI-judge labels (`EXEA_PROPOSAL.md` §4).
 
