@@ -18,6 +18,7 @@
 #   finish   merge, score against the human labels, pack everything into
 #            guard_gpu_results.tgz to copy back to the laptop
 #
+# Jobs run one at a time: several at once stalled the MI300X on 2026-12-21.
 # Every block skips jobs that already finished, so if anything stops, running
 # the script again picks up where it left off.
 #

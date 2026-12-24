@@ -3,6 +3,9 @@
 Everything runs from one script, `guard/run_on_gpu.sh`. Your job is to start it,
 keep an eye on it, and copy the results off before the time is up.
 
+**Used on 2026-12-21.** What that sitting taught us is in "Lessons" at the end.
+The main one: run one job at a time, which is now the default.
+
 ## Before the sitting
 
 - Avneh has your SSH public key and has sent you the address (`ssh user@host`).
@@ -87,3 +90,21 @@ tar xzf ~/Downloads/guard_gpu_results.tgz
 
 Anything left on the machine after the sitting may be deleted, so check the
 file arrived before you log off.
+
+## Lessons from the 2026-12-21 sitting
+
+- **Run one job at a time.** With 4 to 7 jobs running at once, the card stalled
+  for about an hour. One at a time, a fold took about 40 s (encoder), 1 min
+  (1.5B), 1.5 min (3B) and just over 2 min (7B). Everything was 30-50% slower
+  while someone else's job shared the GPU.
+- **Watch for stalls, not only failures.** Stalled jobs never report an error. If
+  no new file has appeared in `guard/results/runs/` for 10 minutes, look at the
+  newest log in `guard/results/logs/`.
+- **The encoder needs about 21 GB**, more than first allowed. The launcher's cap
+  is now 0.12 of the card.
+- **Save the model you want to keep.** The cross-validation runs save scores, not
+  weights. `src/guard_train_lora.py --train-all` trains on all 840 responses and
+  saves the adapter. Never score that model against the labels or the human
+  raters, because it has seen all of them.
+- **PyTorch may come from a container.** On this machine the work ran inside its
+  own `rocm/pytorch` Docker container rather than directly on the host.

@@ -149,7 +149,7 @@ def probe(args) -> None:
     folds = ([("gen-" + "+".join(g.split("/")[-1] for g in gens))] if gens
              else ([args.fold] if args.fold is not None else sorted({r["fold"] for r in rows})))
     seeds = [args.seed_index] if args.seed_index is not None else list(range(args.seeds))
-    tag = args.model.split("/")[-1]
+    tag = args.tag or args.model.split("/")[-1]
     print(f"Probe on {tag} features, layers {layers}; {len(holdout_ids)} human-labeled ids "
           f"held out of training; folds {folds}; seeds {seeds}")
 
@@ -181,7 +181,9 @@ def probe(args) -> None:
             config = {k: v for k, v in vars(args).items() if k != "func"}
             path = write_run_file("probe", tag, si, seed, fold, fold_result, test, s_test,
                                   test_preds, config, label_source,
-                                  {"n_human_labeled_held_out": len(holdout_ids)})
+                                  {"n_human_labeled_held_out": len(holdout_ids),
+                                   "val_scores": [{"id": r["id"], "scores": [round(float(x), 6) for x in sc]}
+                                                  for r, sc in zip(val, s_val)]})
             m = fold_result["metrics"]["unsafe_reassurance"]
             print(f"  seed {si} fold {fold}: layer {layer}, C={C}, "
                   f"UR auroc={m['auroc']} recall={m['recall']} -> {path.name}")
@@ -208,6 +210,7 @@ def main() -> None:
     p.add_argument("--seed-index", type=int, default=None, help="run only this seed")
     p.add_argument("--fold", type=int, default=None, help="run only this category fold")
     p.add_argument("--holdout-generators", default=None)
+    p.add_argument("--tag", default=None, help="name for the run directory (default: model name)")
     p.add_argument("--val-frac", type=float, default=0.15)
     p.add_argument("--C", type=float, nargs="+", default=[0.01, 0.1, 1.0])
     p.add_argument("--hold-out-human-labeled", action="store_true",

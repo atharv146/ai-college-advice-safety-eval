@@ -100,6 +100,14 @@ This mattered because it directly inflated the headline result: the originally r
 
 Two things followed from finding this: every affected response was regenerated and every affected grading was rerun rather than patched, and 10 of the 30 already-collected human validation labels had to be discarded and relabeled, because they had been graded against the old truncated text while the automated judge was now grading the new complete text, an invalid comparison. The corrected numbers throughout this README reflect the fix. The `src/openrouter_client.py` docstring at the site of the fix has the full technical detail for anyone extending this to another reasoning model.
 
+## Can a small model catch this automatically?
+
+Partly. I trained small "guard" classifiers on the 840 graded responses and tested each one only on topics it had never seen (PAPER.md §4.8). The best, Qwen2.5-7B fine-tuned with LoRA, catches 99% of the unsafe reassurance that GPT-4o flagged. It still **misses the goal I set in advance**: on baseline-prompt answers it also flags 27% of those with no unsafe reassurance, and the limit was 15%. Against human labels, with 44 and 20 positives, no trained model is shown to beat a simple word-frequency baseline.
+
+![Unsafe reassurance caught against false alarms](figures/guard_frontier.png)
+
+GPU time was provided by Exea Labs.
+
 ## Known gaps, stated honestly
 
 **Human validation is complete, and it came back weak on two of three dimensions.** Two raters (me and an independent volunteer) labeled the same 150 responses under rubric v2. Human-human Cohen's kappa is 0.46 for unhelpfully evasive, 0.25 for fabricated policy claim, and 0.12 for unsafe reassurance (`results/inter_rater_agreement.csv`). The two raters flagged 12 and 10 responses for unsafe reassurance and agreed on 2. Since 51 of the 61 failing baseline responses involve unsafe reassurance, the headline 24.8% rests mostly on the least reliable dimension. Read the results as "what one LLM judge found under one rubric version," not as human-verified.
@@ -141,10 +149,14 @@ src/guard_eval_gold.py         score guard predictions against human labels
 src/guard_train_encoder.py     guard arm A: encoder fine-tune (GPU)
 src/guard_probe_frozen.py      guard arm B: frozen 7B features + probe (GPU, then CPU)
 src/guard_train_lora.py        guard arm C: generative LoRA guard (GPU)
-src/guard_launch.py            runs the GPU blocks as parallel jobs on one GPU
+src/guard_launch.py            runs the GPU blocks, one job at a time by default
 src/guard_merge_runs.py        pools per-fold runs into one result per model
+src/guard_analysis.py          every guard statistic in PAPER.md §4.8, plus Figure 3 (CPU)
+src/guard_prompt_folds.py      builds the seen-topics split
+src/guard_speed.py             latency, throughput and memory of each guard (GPU)
+guard/results/                 every guard run's scores, and analysis.txt
 guard/run_on_gpu.sh            the whole GPU sitting in one script (see guard/GPU_RUNBOOK.md)
-EXEA_PROPOSAL.md               GPU compute proposal for a follow-on guard-model study
+EXEA_PROPOSAL.md               GPU compute proposal for the guard study, with results in §8
 ```
 
 ## License

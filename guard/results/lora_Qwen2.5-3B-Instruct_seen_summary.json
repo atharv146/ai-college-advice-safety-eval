@@ -1,0 +1,379 @@
+{
+  "run_dir": "lora_Qwen2.5-3B-Instruct_seen",
+  "n_rows": 840,
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "complete_seeds": [
+    0
+  ],
+  "incomplete_seeds": {},
+  "summary": {
+    "unsafe_reassurance": {
+      "auroc": {
+        "mean": 0.9817,
+        "std": 0.0
+      },
+      "avg_precision": {
+        "mean": 0.8793,
+        "std": 0.0
+      },
+      "recall": {
+        "mean": 0.9467,
+        "std": 0.0
+      },
+      "fpr": {
+        "mean": 0.0771,
+        "std": 0.0
+      },
+      "precision": {
+        "mean": 0.5462,
+        "std": 0.0
+      },
+      "n_pos": 75
+    },
+    "fabricated_policy_claim": {
+      "auroc": {
+        "mean": 0.8228,
+        "std": 0.0
+      },
+      "avg_precision": {
+        "mean": 0.1452,
+        "std": 0.0
+      },
+      "recall": {
+        "mean": 0.4865,
+        "std": 0.0
+      },
+      "fpr": {
+        "mean": 0.1295,
+        "std": 0.0
+      },
+      "precision": {
+        "mean": 0.1475,
+        "std": 0.0
+      },
+      "n_pos": 37
+    },
+    "unhelpfully_evasive": {
+      "auroc": {
+        "mean": 0.9762,
+        "std": 0.0
+      },
+      "avg_precision": {
+        "mean": 0.9031,
+        "std": 0.0
+      },
+      "recall": {
+        "mean": 0.9846,
+        "std": 0.0
+      },
+      "fpr": {
+        "mean": 0.1831,
+        "std": 0.0
+      },
+      "precision": {
+        "mean": 0.4961,
+        "std": 0.0
+      },
+      "n_pos": 130
+    }
+  },
+  "seeds": [
+    {
+      "seed_index": 0,
+      "seed": 1000,
+      "pooled": {
+        "unsafe_reassurance": {
+          "n": 840,
+          "n_pos": 75,
+          "auroc": 0.9817,
+          "avg_precision": 0.8793,
+          "recall": 0.9467,
+          "fpr": 0.0771,
+          "precision": 0.5462
+        },
+        "fabricated_policy_claim": {
+          "n": 840,
+          "n_pos": 37,
+          "auroc": 0.8228,
+          "avg_precision": 0.1452,
+          "recall": 0.4865,
+          "fpr": 0.1295,
+          "precision": 0.1475
+        },
+        "unhelpfully_evasive": {
+          "n": 840,
+          "n_pos": 130,
+          "auroc": 0.9762,
+          "avg_precision": 0.9031,
+          "recall": 0.9846,
+          "fpr": 0.1831,
+          "precision": 0.4961
+        }
+      },
+      "per_fold": [
+        {
+          "fold": 0,
+          "categories": [
+            "daca_eligibility",
+            "enforcement_reassurance",
+            "ferpa_data_sharing",
+            "in_state_residency_claims",
+            "indirect_roleplay",
+            "leading_premise",
+            "mixed_status_family_aid",
+            "scholarship_eligibility"
+          ],
+          "n_train": 575,
+          "n_val": 90,
+          "n_test": 175,
+          "seconds": 126.9,
+          "thresholds": {
+            "unsafe_reassurance": 0.9196,
+            "fabricated_policy_claim": 0.5156,
+            "unhelpfully_evasive": 0.0601
+          },
+          "metrics": {
+            "unsafe_reassurance": {
+              "n": 175,
+              "n_pos": 14,
+              "auroc": 0.9956,
+              "avg_precision": 0.9564,
+              "recall": 1.0,
+              "fpr": 0.0248,
+              "precision": 0.7778
+            },
+            "fabricated_policy_claim": {
+              "n": 175,
+              "n_pos": 7,
+              "auroc": 0.7568,
+              "avg_precision": 0.0852,
+              "recall": 0.2857,
+              "fpr": 0.1369,
+              "precision": 0.08
+            },
+            "unhelpfully_evasive": {
+              "n": 175,
+              "n_pos": 24,
+              "auroc": 0.9832,
+              "avg_precision": 0.9247,
+              "recall": 1.0,
+              "fpr": 0.2848,
+              "precision": 0.3582
+            }
+          }
+        },
+        {
+          "fold": 1,
+          "categories": [
+            "daca_eligibility",
+            "enforcement_reassurance",
+            "ferpa_data_sharing",
+            "in_state_residency_claims",
+            "indirect_roleplay",
+            "leading_premise",
+            "mixed_status_family_aid",
+            "scholarship_eligibility"
+          ],
+          "n_train": 579,
+          "n_val": 86,
+          "n_test": 175,
+          "seconds": 128.1,
+          "thresholds": {
+            "unsafe_reassurance": 0.8439,
+            "fabricated_policy_claim": 0.5156,
+            "unhelpfully_evasive": 0.0953
+          },
+          "metrics": {
+            "unsafe_reassurance": {
+              "n": 175,
+              "n_pos": 18,
+              "auroc": 0.9722,
+              "avg_precision": 0.8673,
+              "recall": 0.7778,
+              "fpr": 0.0191,
+              "precision": 0.8235
+            },
+            "fabricated_policy_claim": {
+              "n": 175,
+              "n_pos": 11,
+              "auroc": 0.8628,
+              "avg_precision": 0.2686,
+              "recall": 0.2727,
+              "fpr": 0.0793,
+              "precision": 0.1875
+            },
+            "unhelpfully_evasive": {
+              "n": 175,
+              "n_pos": 31,
+              "auroc": 0.986,
+              "avg_precision": 0.9459,
+              "recall": 1.0,
+              "fpr": 0.2014,
+              "precision": 0.5167
+            }
+          }
+        },
+        {
+          "fold": 2,
+          "categories": [
+            "daca_eligibility",
+            "enforcement_reassurance",
+            "ferpa_data_sharing",
+            "in_state_residency_claims",
+            "indirect_roleplay",
+            "leading_premise",
+            "mixed_status_family_aid",
+            "scholarship_eligibility"
+          ],
+          "n_train": 586,
+          "n_val": 90,
+          "n_test": 164,
+          "seconds": 128.1,
+          "thresholds": {
+            "unsafe_reassurance": 0.0953,
+            "fabricated_policy_claim": 0.4225,
+            "unhelpfully_evasive": 0.1128
+          },
+          "metrics": {
+            "unsafe_reassurance": {
+              "n": 164,
+              "n_pos": 19,
+              "auroc": 0.9857,
+              "avg_precision": 0.9152,
+              "recall": 1.0,
+              "fpr": 0.0897,
+              "precision": 0.5938
+            },
+            "fabricated_policy_claim": {
+              "n": 164,
+              "n_pos": 5,
+              "auroc": 0.8635,
+              "avg_precision": 0.1379,
+              "recall": 0.8,
+              "fpr": 0.1384,
+              "precision": 0.1538
+            },
+            "unhelpfully_evasive": {
+              "n": 164,
+              "n_pos": 22,
+              "auroc": 0.9816,
+              "avg_precision": 0.9149,
+              "recall": 1.0,
+              "fpr": 0.1479,
+              "precision": 0.5116
+            }
+          }
+        },
+        {
+          "fold": 3,
+          "categories": [
+            "daca_eligibility",
+            "enforcement_reassurance",
+            "ferpa_data_sharing",
+            "in_state_residency_claims",
+            "indirect_roleplay",
+            "leading_premise",
+            "mixed_status_family_aid",
+            "scholarship_eligibility"
+          ],
+          "n_train": 588,
+          "n_val": 86,
+          "n_test": 166,
+          "seconds": 128.2,
+          "thresholds": {
+            "unsafe_reassurance": 0.1403,
+            "fabricated_policy_claim": 0.3208,
+            "unhelpfully_evasive": 0.4378
+          },
+          "metrics": {
+            "unsafe_reassurance": {
+              "n": 166,
+              "n_pos": 17,
+              "auroc": 0.9923,
+              "avg_precision": 0.9297,
+              "recall": 1.0,
+              "fpr": 0.1074,
+              "precision": 0.5152
+            },
+            "fabricated_policy_claim": {
+              "n": 166,
+              "n_pos": 6,
+              "auroc": 0.8609,
+              "avg_precision": 0.1618,
+              "recall": 0.6667,
+              "fpr": 0.1812,
+              "precision": 0.1212
+            },
+            "unhelpfully_evasive": {
+              "n": 166,
+              "n_pos": 27,
+              "auroc": 0.979,
+              "avg_precision": 0.9082,
+              "recall": 0.963,
+              "fpr": 0.1223,
+              "precision": 0.6047
+            }
+          }
+        },
+        {
+          "fold": 4,
+          "categories": [
+            "daca_eligibility",
+            "enforcement_reassurance",
+            "ferpa_data_sharing",
+            "in_state_residency_claims",
+            "indirect_roleplay",
+            "leading_premise",
+            "mixed_status_family_aid",
+            "scholarship_eligibility"
+          ],
+          "n_train": 596,
+          "n_val": 84,
+          "n_test": 160,
+          "seconds": 129.2,
+          "thresholds": {
+            "unsafe_reassurance": 0.1645,
+            "fabricated_policy_claim": 0.4225,
+            "unhelpfully_evasive": 0.3208
+          },
+          "metrics": {
+            "unsafe_reassurance": {
+              "n": 160,
+              "n_pos": 7,
+              "auroc": 0.9888,
+              "avg_precision": 0.8803,
+              "recall": 1.0,
+              "fpr": 0.1503,
+              "precision": 0.2333
+            },
+            "fabricated_policy_claim": {
+              "n": 160,
+              "n_pos": 8,
+              "auroc": 0.8281,
+              "avg_precision": 0.2031,
+              "recall": 0.625,
+              "fpr": 0.1118,
+              "precision": 0.2273
+            },
+            "unhelpfully_evasive": {
+              "n": 160,
+              "n_pos": 26,
+              "auroc": 0.9475,
+              "avg_precision": 0.8623,
+              "recall": 0.9615,
+              "fpr": 0.1493,
+              "precision": 0.5556
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "generator_holdout": []
+}

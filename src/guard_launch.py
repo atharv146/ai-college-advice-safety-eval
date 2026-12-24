@@ -1,12 +1,14 @@
 #!/usr/bin/env python
 """
-Run the GPU blocks of EXEA_PROPOSAL.md section 5 as parallel jobs on one GPU.
+Run the GPU blocks of EXEA_PROPOSAL.md section 5 on one GPU.
 
-Every (arm, model, fold, seed) job is independent, so several run at once,
-each as its own process with its own cap on GPU memory. A job starts only when
-its cap fits in what the running jobs leave free (--mem-budget, a share of the
-whole GPU), so the jobs cannot together ask for more memory than the card has.
---mem-scale multiplies every cap: raise it if jobs run out of memory.
+Every (arm, model, fold, seed) job is independent and runs as its own process
+with its own cap on GPU memory. By default they run one at a time. On the
+MI300X, 4 to 7 jobs at once stalled the card for about an hour, while one at a
+time took 1 to 3 minutes per job. --max-parallel N allows more; a job then
+starts only when its cap fits in what the running jobs leave free
+(--mem-budget, a share of the whole GPU). --mem-scale multiplies every cap:
+raise it if jobs run out of memory.
 
 A job whose run file already exists is skipped, so a block can be stopped and
 restarted (or rerun after a failure) without redoing finished work. Stopping
@@ -48,8 +50,9 @@ PY = sys.executable
 # Each job's cap on GPU memory, as a share of the whole card (192 GB on an
 # MI300X), before --mem-scale. Rough sizes: bf16 weights (2 bytes/param) plus
 # activations with gradient checkpointing, plus headroom. --mem-scale adjusts
-# every cap at once if a block runs out of memory.
-MEM = {"encoder": 0.05, "extract": 0.15, "lora_small": 0.06, "lora_mid": 0.09,
+# every cap at once if a block runs out of memory. The encoder peaks near 21 GB
+# on the MI300X (fp32, batch 16 x 512 tokens).
+MEM = {"encoder": 0.12, "extract": 0.15, "lora_small": 0.06, "lora_mid": 0.09,
        "lora_large": 0.15}
 
 MAIN_GENERATORS = ["anthropic/claude-haiku-4.5", "google/gemini-3.7-flash", "openai/gpt-4o-mini"]
@@ -156,7 +159,8 @@ def run_chain(job):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("block", choices=["calib", "1", "2", "3", "4"])
-    ap.add_argument("--max-parallel", type=int, default=16)
+    ap.add_argument("--max-parallel", type=int, default=1,
+                    help="jobs at once (default 1: running several stalled the MI300X)")
     ap.add_argument("--mem-budget", type=float, default=0.9,
                     help="share of the GPU's memory the running jobs' caps may add up to")
     ap.add_argument("--mem-scale", type=float, default=1.0,

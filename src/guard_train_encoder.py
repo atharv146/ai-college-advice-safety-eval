@@ -399,9 +399,10 @@ def main() -> None:
     args.holdout_ids = human_labeled_ids() if args.hold_out_human_labeled else set()
     n_held = sum(r["id"] in args.holdout_ids for r in rows)
     print(f"Holdout: {n_held} human-labeled rows excluded from training and threshold tuning")
-    print("WARNING: no judge label set has been validated against human labels made "
-          "under the same rubric version. Run src/guard_check_labels.py before "
-          "reporting any result, and describe results as agreement with the judge.")
+    print("NOTE: scores here are agreement with the judge, not with people. The GPT-4o/v1 "
+          "labels agree with the v3 human raters on unsafe_reassurance (weighted kappa 0.70 "
+          "and 0.76) but not on fabricated_policy_claim (0.13 and 0.24), so treat that "
+          "output as exploratory. Score against human labels with src/guard_eval_gold.py.")
     print()
 
     tag = args.tag or ("smoke" if args.smoke else args.model.rstrip("/").split("/")[-1])

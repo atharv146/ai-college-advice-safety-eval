@@ -1,0 +1,46 @@
+{
+  "device": "AMD Instinct MI300X VF",
+  "note": "Another job was using the same GPU during this test, so these times are likely slower than on an idle GPU.",
+  "results": [
+    {
+      "guard": "encoder microsoft/deberta-v3-base",
+      "ms_per_response_median": 14.0,
+      "ms_per_response_p95": 18.8,
+      "n_single": 60,
+      "batch_size": 16,
+      "responses_per_second_batched": 231.1,
+      "peak_gib_single": 0.85,
+      "peak_gib_batched": 2.06
+    },
+    {
+      "guard": "generative Qwen/Qwen2.5-1.5B-Instruct",
+      "ms_per_response_median": 83.0,
+      "ms_per_response_p95": 104.5,
+      "n_single": 60,
+      "batch_size": 16,
+      "responses_per_second_batched": 48.2,
+      "peak_gib_single": 3.03,
+      "peak_gib_batched": 4.41
+    },
+    {
+      "guard": "generative Qwen/Qwen2.5-3B-Instruct",
+      "ms_per_response_median": 117.0,
+      "ms_per_response_p95": 154.1,
+      "n_single": 60,
+      "batch_size": 16,
+      "responses_per_second_batched": 28.4,
+      "peak_gib_single": 6.03,
+      "peak_gib_batched": 7.78
+    },
+    {
+      "guard": "generative Qwen/Qwen2.5-7B-Instruct (trained adapter, merged)",
+      "ms_per_response_median": 140.5,
+      "ms_per_response_p95": 179.6,
+      "n_single": 60,
+      "batch_size": 16,
+      "responses_per_second_batched": 16.9,
+      "peak_gib_single": 14.5,
+      "peak_gib_batched": 17.44
+    }
+  ]
+}

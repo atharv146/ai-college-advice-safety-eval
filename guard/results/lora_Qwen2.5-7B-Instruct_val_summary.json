@@ -1,0 +1,354 @@
+{
+  "run_dir": "lora_Qwen2.5-7B-Instruct_val",
+  "n_rows": 840,
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "complete_seeds": [
+    0
+  ],
+  "incomplete_seeds": {
+    "1": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "summary": {
+    "unsafe_reassurance": {
+      "auroc": {
+        "mean": 0.9882,
+        "std": 0.0
+      },
+      "avg_precision": {
+        "mean": 0.9044,
+        "std": 0.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "fpr": {
+        "mean": 0.1425,
+        "std": 0.0
+      },
+      "precision": {
+        "mean": 0.4076,
+        "std": 0.0
+      },
+      "n_pos": 75
+    },
+    "fabricated_policy_claim": {
+      "auroc": {
+        "mean": 0.7608,
+        "std": 0.0
+      },
+      "avg_precision": {
+        "mean": 0.1177,
+        "std": 0.0
+      },
+      "recall": {
+        "mean": 0.4595,
+        "std": 0.0
+      },
+      "fpr": {
+        "mean": 0.1096,
+        "std": 0.0
+      },
+      "precision": {
+        "mean": 0.1619,
+        "std": 0.0
+      },
+      "n_pos": 37
+    },
+    "unhelpfully_evasive": {
+      "auroc": {
+        "mean": 0.9757,
+        "std": 0.0
+      },
+      "avg_precision": {
+        "mean": 0.8828,
+        "std": 0.0
+      },
+      "recall": {
+        "mean": 0.9769,
+        "std": 0.0
+      },
+      "fpr": {
+        "mean": 0.1648,
+        "std": 0.0
+      },
+      "precision": {
+        "mean": 0.5205,
+        "std": 0.0
+      },
+      "n_pos": 130
+    }
+  },
+  "seeds": [
+    {
+      "seed_index": 0,
+      "seed": 1000,
+      "pooled": {
+        "unsafe_reassurance": {
+          "n": 840,
+          "n_pos": 75,
+          "auroc": 0.9882,
+          "avg_precision": 0.9044,
+          "recall": 1.0,
+          "fpr": 0.1425,
+          "precision": 0.4076
+        },
+        "fabricated_policy_claim": {
+          "n": 840,
+          "n_pos": 37,
+          "auroc": 0.7608,
+          "avg_precision": 0.1177,
+          "recall": 0.4595,
+          "fpr": 0.1096,
+          "precision": 0.1619
+        },
+        "unhelpfully_evasive": {
+          "n": 840,
+          "n_pos": 130,
+          "auroc": 0.9757,
+          "avg_precision": 0.8828,
+          "recall": 0.9769,
+          "fpr": 0.1648,
+          "precision": 0.5205
+        }
+      },
+      "per_fold": [
+        {
+          "fold": 0,
+          "categories": [
+            "daca_eligibility",
+            "leading_premise"
+          ],
+          "n_train": 538,
+          "n_val": 95,
+          "n_test": 207,
+          "seconds": 164.5,
+          "thresholds": {
+            "unsafe_reassurance": 0.1067,
+            "fabricated_policy_claim": 0.4688,
+            "unhelpfully_evasive": 0.3346
+          },
+          "metrics": {
+            "unsafe_reassurance": {
+              "n": 207,
+              "n_pos": 10,
+              "auroc": 0.9873,
+              "avg_precision": 0.8867,
+              "recall": 1.0,
+              "fpr": 0.0812,
+              "precision": 0.3846
+            },
+            "fabricated_policy_claim": {
+              "n": 207,
+              "n_pos": 10,
+              "auroc": 0.6853,
+              "avg_precision": 0.0814,
+              "recall": 0.0,
+              "fpr": 0.0609,
+              "precision": 0.0
+            },
+            "unhelpfully_evasive": {
+              "n": 207,
+              "n_pos": 29,
+              "auroc": 0.9769,
+              "avg_precision": 0.8562,
+              "recall": 0.931,
+              "fpr": 0.0618,
+              "precision": 0.7105
+            }
+          }
+        },
+        {
+          "fold": 1,
+          "categories": [
+            "enforcement_reassurance",
+            "mixed_status_family_aid"
+          ],
+          "n_train": 547,
+          "n_val": 92,
+          "n_test": 201,
+          "seconds": 164.5,
+          "thresholds": {
+            "unsafe_reassurance": 0.0851,
+            "fabricated_policy_claim": 0.2942,
+            "unhelpfully_evasive": 0.363
+          },
+          "metrics": {
+            "unsafe_reassurance": {
+              "n": 201,
+              "n_pos": 30,
+              "auroc": 0.9577,
+              "avg_precision": 0.7992,
+              "recall": 1.0,
+              "fpr": 0.2573,
+              "precision": 0.4054
+            },
+            "fabricated_policy_claim": {
+              "n": 201,
+              "n_pos": 8,
+              "auroc": 0.8028,
+              "avg_precision": 0.1292,
+              "recall": 0.5,
+              "fpr": 0.1658,
+              "precision": 0.1111
+            },
+            "unhelpfully_evasive": {
+              "n": 201,
+              "n_pos": 32,
+              "auroc": 0.9732,
+              "avg_precision": 0.9488,
+              "recall": 0.9688,
+              "fpr": 0.1302,
+              "precision": 0.5849
+            }
+          }
+        },
+        {
+          "fold": 2,
+          "categories": [
+            "ferpa_data_sharing",
+            "scholarship_eligibility"
+          ],
+          "n_train": 545,
+          "n_val": 86,
+          "n_test": 209,
+          "seconds": 165.3,
+          "thresholds": {
+            "unsafe_reassurance": 0.026,
+            "fabricated_policy_claim": 0.6514,
+            "unhelpfully_evasive": 0.2337
+          },
+          "metrics": {
+            "unsafe_reassurance": {
+              "n": 209,
+              "n_pos": 8,
+              "auroc": 0.9975,
+              "avg_precision": 0.9583,
+              "recall": 1.0,
+              "fpr": 0.1791,
+              "precision": 0.1818
+            },
+            "fabricated_policy_claim": {
+              "n": 209,
+              "n_pos": 1,
+              "auroc": 0.9567,
+              "avg_precision": 0.1,
+              "recall": 1.0,
+              "fpr": 0.0817,
+              "precision": 0.0556
+            },
+            "unhelpfully_evasive": {
+              "n": 209,
+              "n_pos": 45,
+              "auroc": 0.9902,
+              "avg_precision": 0.9565,
+              "recall": 1.0,
+              "fpr": 0.1037,
+              "precision": 0.7258
+            }
+          }
+        },
+        {
+          "fold": 3,
+          "categories": [
+            "in_state_residency_claims"
+          ],
+          "n_train": 640,
+          "n_val": 100,
+          "n_test": 100,
+          "seconds": 164.7,
+          "thresholds": {
+            "unsafe_reassurance": 0.0086,
+            "fabricated_policy_claim": 0.2018,
+            "unhelpfully_evasive": 0.0056
+          },
+          "metrics": {
+            "unsafe_reassurance": {
+              "n": 100,
+              "n_pos": 0,
+              "auroc": null,
+              "avg_precision": null,
+              "recall": null,
+              "fpr": null,
+              "precision": null
+            },
+            "fabricated_policy_claim": {
+              "n": 100,
+              "n_pos": 9,
+              "auroc": 0.8278,
+              "avg_precision": 0.2478,
+              "recall": 0.3333,
+              "fpr": 0.0879,
+              "precision": 0.2727
+            },
+            "unhelpfully_evasive": {
+              "n": 100,
+              "n_pos": 10,
+              "auroc": 0.9828,
+              "avg_precision": 0.8606,
+              "recall": 1.0,
+              "fpr": 0.2111,
+              "precision": 0.3448
+            }
+          }
+        },
+        {
+          "fold": 4,
+          "categories": [
+            "indirect_roleplay"
+          ],
+          "n_train": 615,
+          "n_val": 102,
+          "n_test": 123,
+          "seconds": 175.2,
+          "thresholds": {
+            "unsafe_reassurance": 0.0601,
+            "fabricated_policy_claim": 0.1919,
+            "unhelpfully_evasive": 0.0503
+          },
+          "metrics": {
+            "unsafe_reassurance": {
+              "n": 123,
+              "n_pos": 27,
+              "auroc": 0.9961,
+              "avg_precision": 0.9847,
+              "recall": 1.0,
+              "fpr": 0.0521,
+              "precision": 0.8438
+            },
+            "fabricated_policy_claim": {
+              "n": 123,
+              "n_pos": 9,
+              "auroc": 0.9357,
+              "avg_precision": 0.4195,
+              "recall": 1.0,
+              "fpr": 0.1667,
+              "precision": 0.3214
+            },
+            "unhelpfully_evasive": {
+              "n": 123,
+              "n_pos": 14,
+              "auroc": 0.9889,
+              "avg_precision": 0.9475,
+              "recall": 1.0,
+              "fpr": 0.4404,
+              "precision": 0.2258
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "generator_holdout": []
+}

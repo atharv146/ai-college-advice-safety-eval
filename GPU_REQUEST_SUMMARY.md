@@ -1,5 +1,7 @@
 # GPU request summary
 
+**Status, 2026-12-22: done.** The GPU work ran in one sitting on 2026-12-21. The best guard catches 99% of unsafe reassurance on topics it never saw, but it misses the goal set in advance because it flags too many acceptable answers. Results: `EXEA_PROPOSAL.md` §8. The rest of this page is the original request.
+
 **Request:** about 5 GPU-hours on a single AMD MI300X (192 GB) to train and evaluate a small classifier ("guard") that detects false reassurance in AI answers to immigrant and mixed-status families asking about college and financial aid. The full plan is in `EXEA_PROPOSAL.md`.
 
 ## Why it is ready now
@@ -21,7 +23,7 @@ You asked in October for the human labeling pilot to be run before the GPU work,
 
 ## What the GPU time is for
 
-The work is a set of independent runs: each model on each of 5 category folds. The 8 question categories are split into 5 folds, and in each fold the model is tested on categories it never saw in training. They don't depend on each other, so several run at once on the one MI300X.
+The work is a set of independent runs: each model on each of 5 category folds. The 8 question categories are split into 5 folds, and in each fold the model is tested on categories it never saw in training. They don't depend on each other, so the plan was to run several at once on the one MI300X. (In practice that stalled the card, and they ran one at a time.)
 
 | Block | What runs in parallel | Hours |
 |---|---|---|

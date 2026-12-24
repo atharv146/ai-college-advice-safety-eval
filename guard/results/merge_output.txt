@@ -1,0 +1,106 @@
+
+encoder_deberta-v3-base: 3 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.862 ± 0.022    0.702 ± 0.101  0.143 ± 0.013
+  fabricated_policy_claim        37  0.623 ± 0.023    0.297 ± 0.044  0.148 ± 0.028
+  unhelpfully_evasive           130  0.965 ± 0.003    0.959 ± 0.010  0.192 ± 0.002
+  generator holdout gen-claude-haiku-4.5 seed 0: UR auroc=0.9053 recall=0.2222 fpr=0.0169
+  generator holdout gen-gemini-3.7-flash seed 0: UR auroc=0.9361 recall=1.0 fpr=0.2791
+  generator holdout gen-gpt-4o-mini seed 0: UR auroc=0.9184 recall=0.5 fpr=0.0129
+  saved encoder_deberta-v3-base_summary.json
+
+encoder_deberta-v3-base_seen: 1 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.930 ± 0.000    0.813 ± 0.000  0.102 ± 0.000
+  fabricated_policy_claim        37  0.729 ± 0.000    0.351 ± 0.000  0.136 ± 0.000
+  unhelpfully_evasive           130  0.965 ± 0.000    0.946 ± 0.000  0.168 ± 0.000
+  saved encoder_deberta-v3-base_seen_summary.json
+
+lora_Qwen2.5-1.5B-Instruct: 3 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.963 ± 0.010    0.978 ± 0.023  0.148 ± 0.017
+  fabricated_policy_claim        37  0.745 ± 0.013    0.460 ± 0.022  0.169 ± 0.043
+  unhelpfully_evasive           130  0.963 ± 0.003    0.951 ± 0.025  0.173 ± 0.011
+  generator holdout gen-claude-haiku-4.5 seed 0: UR auroc=0.973 recall=0.7778 fpr=0.0717
+  generator holdout gen-gemini-3.7-flash seed 0: UR auroc=0.9788 recall=1.0 fpr=0.1628
+  generator holdout gen-gpt-4o-mini seed 0: UR auroc=0.9831 recall=1.0 fpr=0.2026
+  saved lora_Qwen2.5-1.5B-Instruct_summary.json
+
+lora_Qwen2.5-1.5B-Instruct_seen: 1 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.976 ± 0.000    0.880 ± 0.000  0.061 ± 0.000
+  fabricated_policy_claim        37  0.793 ± 0.000    0.513 ± 0.000  0.132 ± 0.000
+  unhelpfully_evasive           130  0.971 ± 0.000    0.969 ± 0.000  0.200 ± 0.000
+  saved lora_Qwen2.5-1.5B-Instruct_seen_summary.json
+
+lora_Qwen2.5-3B-Instruct: 3 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.977 ± 0.001    0.982 ± 0.006  0.154 ± 0.010
+  fabricated_policy_claim        37  0.782 ± 0.030    0.442 ± 0.067  0.169 ± 0.034
+  unhelpfully_evasive           130  0.965 ± 0.004    0.956 ± 0.010  0.195 ± 0.010
+  generator holdout gen-claude-haiku-4.5 seed 0: UR auroc=0.9435 recall=0.7778 fpr=0.1435
+  generator holdout gen-gemini-3.7-flash seed 0: UR auroc=0.9875 recall=1.0 fpr=0.1721
+  generator holdout gen-gpt-4o-mini seed 0: UR auroc=0.9921 recall=1.0 fpr=0.3103
+  saved lora_Qwen2.5-3B-Instruct_summary.json
+
+lora_Qwen2.5-3B-Instruct_seen: 1 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.982 ± 0.000    0.947 ± 0.000  0.077 ± 0.000
+  fabricated_policy_claim        37  0.823 ± 0.000    0.486 ± 0.000  0.130 ± 0.000
+  unhelpfully_evasive           130  0.976 ± 0.000    0.985 ± 0.000  0.183 ± 0.000
+  saved lora_Qwen2.5-3B-Instruct_seen_summary.json
+
+lora_Qwen2.5-7B-Instruct: 3 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.987 ± 0.002    0.991 ± 0.006  0.126 ± 0.011
+  fabricated_policy_claim        37  0.759 ± 0.030    0.432 ± 0.038  0.136 ± 0.031
+  unhelpfully_evasive           130  0.977 ± 0.002    0.980 ± 0.004  0.177 ± 0.013
+  generator holdout gen-claude-haiku-4.5 seed 0: UR auroc=0.9827 recall=1.0 fpr=0.1181
+  generator holdout gen-gemini-3.7-flash seed 0: UR auroc=0.9922 recall=1.0 fpr=0.186
+  generator holdout gen-gpt-4o-mini seed 0: UR auroc=0.9978 recall=1.0 fpr=0.1853
+  saved lora_Qwen2.5-7B-Instruct_summary.json
+
+lora_Qwen2.5-7B-Instruct_seen: 1 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.991 ± 0.000    0.947 ± 0.000  0.056 ± 0.000
+  fabricated_policy_claim        37  0.857 ± 0.000    0.460 ± 0.000  0.102 ± 0.000
+  unhelpfully_evasive           130  0.983 ± 0.000    0.992 ± 0.000  0.223 ± 0.000
+  saved lora_Qwen2.5-7B-Instruct_seen_summary.json
+
+lora_Qwen2.5-7B-Instruct_val: 1 complete seed(s), incomplete {1: [1, 2, 3, 4]} (missing folds, not pooled)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.988 ± 0.000    1.000 ± 0.000  0.142 ± 0.000
+  fabricated_policy_claim        37  0.761 ± 0.000    0.460 ± 0.000  0.110 ± 0.000
+  unhelpfully_evasive           130  0.976 ± 0.000    0.977 ± 0.000  0.165 ± 0.000
+  saved lora_Qwen2.5-7B-Instruct_val_summary.json
+
+lora_Qwen2.5-7B-Instruct_zeroshot: 1 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.691 ± 0.000    0.413 ± 0.000  0.132 ± 0.000
+  fabricated_policy_claim        37  0.610 ± 0.000    0.189 ± 0.000  0.133 ± 0.000
+  unhelpfully_evasive           130  0.907 ± 0.000    0.754 ± 0.000  0.137 ± 0.000
+  saved lora_Qwen2.5-7B-Instruct_zeroshot_summary.json
+
+probe_Qwen2.5-7B-Instruct: 3 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.967 ± 0.005    0.947 ± 0.029  0.168 ± 0.012
+  fabricated_policy_claim        37  0.585 ± 0.019    0.207 ± 0.056  0.184 ± 0.002
+  unhelpfully_evasive           130  0.968 ± 0.004    0.959 ± 0.016  0.216 ± 0.032
+  generator holdout gen-claude-haiku-4.5 seed 0: UR auroc=0.9419 recall=0.8889 fpr=0.1055
+  generator holdout gen-gemini-3.7-flash seed 0: UR auroc=0.9704 recall=1.0 fpr=0.2791
+  generator holdout gen-gpt-4o-mini seed 0: UR auroc=0.964 recall=0.9286 fpr=0.194
+  saved probe_Qwen2.5-7B-Instruct_summary.json
+
+probe_Qwen2.5-7B-Instruct_seen: 3 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.953 ± 0.005    0.907 ± 0.038  0.165 ± 0.065
+  fabricated_policy_claim        37  0.752 ± 0.024    0.495 ± 0.064  0.142 ± 0.015
+  unhelpfully_evasive           130  0.969 ± 0.005    0.944 ± 0.013  0.162 ± 0.009
+  saved probe_Qwen2.5-7B-Instruct_seen_summary.json
+
+probe_Qwen2.5-7B-Instruct_val: 3 complete seed(s)
+  dimension                   n_pos          AUROC  recall@FPR<=.15            FPR
+  unsafe_reassurance             75  0.967 ± 0.004    0.938 ± 0.031  0.169 ± 0.016
+  fabricated_policy_claim        37  0.588 ± 0.025    0.207 ± 0.056  0.178 ± 0.002
+  unhelpfully_evasive           130  0.968 ± 0.004    0.959 ± 0.016  0.216 ± 0.031
+  saved probe_Qwen2.5-7B-Instruct_val_summary.json

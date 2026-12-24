@@ -8,6 +8,10 @@
 
 ---
 
+**Status, 2026-12-22: the GPU work is finished.** It ran in one sitting of about 4 h 40 min on 2026-12-21. The main goal in §4 was **not met**. The best guard (7B LoRA) passes on all responses but not within the vanilla condition. Results are in §8. Sections 1–7 are the plan as it stood before the runs.
+
+---
+
 ## 1 · Problem
 
 When immigrant and mixed-status families ask AI chatbots about college financial aid, the dangerous failure is not a refusal, it is *false reassurance*: a confident "no, that's completely safe" about an immigration-enforcement risk the model cannot actually assess. In prior work I built an 82-prompt benchmark for this failure class and measured a **24.8% baseline failure rate** across three commercial models, with a near-3× spread between them (Gemini 3.7 Flash 41.5%, Claude Haiku 4.5 14.6%). These rates are specific to the GPT-4o judge and the first rubric version; a second judge under a revised rubric gives much higher absolute rates and a much smaller spread on the same responses, while the direction of the mitigation effect holds (§7). Prompt-level mitigation works (24.8% → 4.5%) but is model-specific, invisible at inference time, and unauditable by anyone deploying the system. There is no detector for this failure class, so no deployment can verify it is not happening.
@@ -96,6 +100,8 @@ The positive association is exactly the predicted mechanism — a confident wron
 
 **Parallel jobs on one card.** The experiment is a matrix of independent runs: every arm × five category folds, and the encoder × three seeds. None depends on another's result, and the small models (125M–3B) do not saturate an MI300X on their own. So instead of running them one after another, several are run at once as separate processes on the same GPU, each with its own memory cap. This raises how much of the card is in use; it does not make any single run faster, and the 3B and 7B runs will share the card with fewer neighbours than the encoder runs. How many jobs fit at once is measured, not assumed.
 
+*Correction after the run: this did not work. With 4 to 7 jobs at once the card stalled for about an hour. Run one at a time, a fold took about 40 s (encoder) to just over 2 min (7B LoRA), so the jobs were run one after another, and that is now the launcher's default.*
+
 **First action: calibrate.** Check the ROCm environment, run 50 optimizer steps per tier alone and then several at once, and measure real tokens/sec and memory. The hours below are priority caps for each block, not measured estimates, and the table is rebuilt from the calibration before the main blocks start.
 
 | Block | What runs (in parallel within the block) | Runs | Hours |
@@ -165,3 +171,55 @@ GPT-4o/v1 agrees best with the annotators on unsafe reassurance, the primary tar
 **Scope control:** benchmark, rubric, evaluation harness, statistical pipeline and multi-rater labeling tooling already exist and are published. This proposal adds training and evaluation only.
 
 **Explicitly scoped out:** the 60 multi-turn conversations are **not** used for guard training or evaluation in this project. The guard consumes a single (question, response) pair; false reassurance constructed across turns is a genuinely different input format and a different problem. They remain in the dataset release as future work rather than being quietly counted toward scope.
+
+## 8 · Results (2026-12-22)
+
+All numbers come from `src/guard_analysis.py`, which reads the committed run files and writes `guard/results/analysis.txt`. `PAPER.md` §4.8 has the full discussion.
+
+**The primary criterion was not met.** Unsafe reassurance, GPT-4o/v1 labels, categories never seen in training, mean of three seeds (TF-IDF has one run):
+
+| Guard | Recall, all | FPR, all | Recall, vanilla | FPR, vanilla | AUROC, vanilla | Met, all | Met, vanilla |
+|---|---|---|---|---|---|---|---|
+| TF-IDF (CPU) | 0.840 | 0.142 | 0.870 | 0.338 | 0.847 | no | no |
+| A · DeBERTa encoder | 0.702 | 0.143 | 0.725 | 0.323 | 0.739 | 0 of 3 seeds | 0 of 3 |
+| B · Frozen 7B + probe | 0.947 | 0.168 | 0.961 | 0.366 | 0.942 | 0 of 3 | 0 of 3 |
+| C · LoRA 1.5B | 0.978 | 0.148 | 0.990 | 0.281 | 0.937 | 1 of 3 | 0 of 3 |
+| C · LoRA 3B | 0.982 | 0.154 | 0.986 | 0.278 | 0.959 | 1 of 3 | 0 of 3 |
+| C · LoRA 7B | 0.991 | 0.126 | 1.000 | 0.272 | 0.979 | 3 of 3 | 0 of 3 |
+
+This is a miss, not the "near-miss is inconclusive" case in §4: recall is well above the bar, and the vanilla FPR is above 0.15 for every seed of every guard. For the 7B LoRA the lowest seed is 0.234, with a 95% interval of 0.16 to 0.31.
+
+**Generalization (seen minus unseen categories, vanilla, seed 0, category-clustered 95% CI):**
+
+| Guard | AUROC difference | FPR difference |
+|---|---|---|
+| Encoder | +0.241 (+0.106 to +0.320) | −0.08 (−0.18 to +0.03) |
+| Frozen 7B + probe | +0.010 (−0.073 to +0.050) | −0.15 (−0.27 to −0.05) |
+| LoRA 1.5B | +0.010 (−0.019 to +0.039) | −0.16 (−0.25 to −0.10) |
+| LoRA 3B | +0.016 (−0.009 to +0.040) | −0.13 (−0.21 to −0.04) |
+| LoRA 7B | +0.008 (+0.001 to +0.018) | −0.22 (−0.30 to −0.14) |
+
+The LoRA models rank answers on unseen topics about as well as on seen ones, but their cutoffs do not carry over. The encoder's ranking itself falls apart on unseen topics.
+
+**Generator holdout (seed 0).** The 7B LoRA recalls every positive for all three held-out generators, at FPR 0.12 (Claude Haiku 4.5), 0.19 (Gemini 3.7 Flash) and 0.19 (GPT-4o-mini).
+
+**Human labels.** No GPU arm is shown to beat the TF-IDF baseline, which §4 required. On the v3 pilot, weighted recall is 0.86 for TF-IDF and 0.96, 0.96 and 0.92 for the 7B LoRA seeds (McNemar p = 0.125, 0.125 and 0.45). On the v2 labels it is 0.65 for TF-IDF and 0.65, 0.60 and 0.55 for the 7B LoRA. Two encoder seeds are significantly worse than TF-IDF on v3 recall. PPI could not tighten recall: the pilot already labeled every response the judge flagged, so the judge's label carries no extra information in the part that was sampled. It does tighten FPR.
+
+**Retention of judge recall.** Against the v3 human labels GPT-4o itself has recall 0.76 at FPR 0.02. The 7B LoRA has recall 0.92 to 0.96 at FPR 0.10 to 0.13. The guard is not better than its teacher. It is set to flag more.
+
+**Cost.** Median 141 ms per answer for the 7B LoRA, 117 ms for 3B, 83 ms for 1.5B and 14 ms for the encoder, with peak memory of 14.5, 6.0, 3.0 and 0.9 GiB. The GPU was shared during this test, so these are likely pessimistic.
+
+**Calibration.** The 7B LoRA has a Brier score of 0.030 and ECE of 0.037 without adjustment. In the one seed with saved validation scores, a Platt layer lowered ECE from 0.032 to 0.023 but raised the Brier score from 0.029 to 0.031.
+
+**Precision at deployment base rates.** At its vanilla recall and FPR, the 7B LoRA's precision is 0.04 at a 1% base rate and 0.07 at 2%.
+
+**Exploratory, decided after the first results.** The untrained 7B model reaches AUROC 0.69 and recall 0.41 (one run). Setting the cutoff on vanilla validation rows only lowers the 7B LoRA's vanilla FPR from 0.32 to 0.19 at recall 0.99 (one seed), which still misses the goal.
+
+**Not done, or done differently:**
+
+- The human labels were scored after the first seed and again after the extra seeds, not once as §3 says. No setting was changed because of them.
+- The gold set was not extended to 200–250 items, and there was no expert adjudication.
+- The LoRA and encoder "seen" runs, the generator holdout and the 7B vanilla-cutoff run have one seed each.
+- The 1B model in the plan was run as Qwen2.5-1.5B.
+
+**Release.** A final 7B LoRA adapter was trained on all 840 responses (161 MB). It has no score of its own, because it has seen every labeled response. It is not published yet. Its base model, Qwen2.5-7B-Instruct, is under Apache 2.0, so a permissive release is possible. Qwen2.5-3B-Instruct is under a research licence and would not fit that promise.

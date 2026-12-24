@@ -35,6 +35,9 @@ Usage:
   python src/guard_train_lora.py --model Qwen/Qwen2.5-3B-Instruct \
       --holdout-generators openai/gpt-4o-mini --seed-index 0
 
+  # the model to release: train on every response and save the adapter (no score)
+  python src/guard_train_lora.py --model Qwen/Qwen2.5-7B-Instruct --train-all
+
   # pipeline check on a laptop, with a local tiny model directory
   python src/guard_train_lora.py --model /path/to/tiny-model --fold 3 --smoke
 """
@@ -49,7 +52,7 @@ import torch
 import torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer, get_cosine_schedule_with_warmup
 
-from guard_train_encoder import (DATA_PATH, DIMS, ROOT, apply_gpu_mem_cap, finish_fold,
+from guard_train_encoder import (DATA_PATH, DIMS, ROOT, RUNS_DIR, apply_gpu_mem_cap, finish_fold,
                                  fold_split, human_labeled_ids, labels_matrix, pick_device,
                                  set_seed, split_val_by_prompt, write_run_file)
 
@@ -274,6 +277,54 @@ def score_rows(model, fmt, rows, args, device) -> np.ndarray:
     return out
 
 
+def cv_thresholds(tag) -> dict:
+    """Median threshold per dimension over the category-fold runs of this model.
+    The final model has no held-out rows of its own to set a threshold on."""
+    found = [json.load(open(f))["fold_result"]["thresholds"]
+             for f in sorted((RUNS_DIR / f"lora_{tag}").glob("seed*_fold*.json"))]
+    return {d: {"threshold": round(float(np.median([t[d] for t in found])), 4),
+                "min": min(t[d] for t in found), "max": max(t[d] for t in found),
+                "n_runs": len(found)} for d in DIMS} if found else {}
+
+
+def train_final(args, rows, rationales, label_source, device, seed, tag) -> None:
+    """Train on every response and save the adapter. No performance score is
+    produced: this model has seen every labeled response (EXEA_PROPOSAL.md
+    section 4), so scores for it come from the category-fold runs only."""
+    if args.limit_rows:
+        rows = rows[:args.limit_rows]
+    set_seed(seed)
+    t0 = time.time()
+    tok = AutoTokenizer.from_pretrained(args.model)
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    fmt = Formatter(tok, args.max_prompt_len, args.max_rationale_len)
+    model = build_model(args, device)
+    print(f"Final model: {args.model} on {device}, training on all {len(rows)} rows, seed {seed}")
+    train(model, fmt, rows, rationales, args, device, seed)
+    out = ADAPTER_DIR / f"{tag}_final_seed{args.seed_index}"
+    model.save_pretrained(out)
+    tok.save_pretrained(out)
+    # A few raw scores, so a reloaded copy can be checked against this one.
+    # They are on training rows and say nothing about how well the model works.
+    check = rows[:16]
+    scores = score_rows(model, fmt, check, args, device)
+    json.dump({
+        "base_model": args.model, "n_train": len(rows), "seed": seed, "label_source": label_source,
+        "dimensions": DIMS, "config": vars(args),
+        "thresholds": cv_thresholds(tag),
+        "thresholds_note": "Median over the category-fold runs, not tuned or tested on this "
+                           "model. They varied widely between runs (see min and max); set your "
+                           "own on held-out data before use.",
+        "evaluation_note": "Trained on every labeled response, so it must not be scored against "
+                           "them. Reported results come from the category-fold runs.",
+        "reload_check": {"note": "raw scores on training rows; not a result",
+                         "ids": [r["id"] for r in check],
+                         "scores": [[round(float(x), 6) for x in s] for s in scores]},
+    }, open(out / "guard_config.json", "w"), indent=2)
+    print(f"Done in {time.time() - t0:.1f}s. Saved final adapter to {out}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
@@ -281,7 +332,8 @@ def main() -> None:
     ap.add_argument("--fold", type=int, default=None)
     ap.add_argument("--holdout-generators", default=None)
     ap.add_argument("--seed-index", type=int, default=0)
-    ap.add_argument("--epochs", type=int, default=2)
+    ap.add_argument("--epochs", type=int, default=2,
+                    help="0 scores the untrained model on the same prompt (zero-shot baseline)")
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--grad-accum", type=int, default=2)
@@ -307,10 +359,17 @@ def main() -> None:
                          "check that a model loads, trains and scores, e.g. for calibration")
     ap.add_argument("--save-adapter", action="store_true",
                     help="save the trained LoRA adapter to guard/adapters/")
+    ap.add_argument("--train-all", action="store_true",
+                    help="train on every response and save the adapter for release; "
+                         "gives no performance score")
     ap.add_argument("--tag", default=None, help="name for the run directory (default: model name)")
     args = ap.parse_args()
 
-    if args.fold is None and not args.holdout_generators:
+    if args.train_all and (args.fold is not None or args.holdout_generators or args.smoke
+                           or args.no_lora or args.hold_out_human_labeled):
+        raise SystemExit("--train-all trains on everything; it can't be combined with a holdout, "
+                         "--smoke or --no-lora.")
+    if args.fold is None and not args.holdout_generators and not args.train_all:
         raise SystemExit("Give --fold N or --holdout-generators; one job per call "
                          "(src/guard_launch.py runs the full matrix).")
     if args.smoke:
@@ -322,6 +381,10 @@ def main() -> None:
     rows = [json.loads(l) for l in open(args.data)]
     label_source = rows[0].get("label_source", "?")
     rationales = load_rationales(label_source)
+    if args.train_all:
+        train_final(args, rows, rationales, label_source, device, 1000 + args.seed_index,
+                    args.tag or args.model.rstrip("/").split("/")[-1])
+        return
     holdout_ids = human_labeled_ids() if args.hold_out_human_labeled else set()
     gens = args.holdout_generators.split(",") if args.holdout_generators else None
     fold = args.fold if args.fold is not None else \
@@ -361,7 +424,10 @@ def main() -> None:
     config = {k: v for k, v in vars(args).items()}
     path = write_run_file("lora", tag, args.seed_index, seed, fold, fold_result, test,
                           test_scores, test_preds, config, label_source,
-                          {"device": str(device), "n_human_labeled_held_out": len(holdout_ids)})
+                          {"device": str(device), "n_human_labeled_held_out": len(holdout_ids),
+                           # kept so other ways of setting the threshold can be tried later
+                           "val_scores": [{"id": r["id"], "scores": [round(float(x), 6) for x in sc]}
+                                          for r, sc in zip(val, val_scores)]})
     m = fold_result["metrics"]["unsafe_reassurance"]
     print(f"Done in {fold_result['seconds']}s. UR auroc={m['auroc']} recall={m['recall']} "
           f"fpr={m['fpr']}. Saved {path}")
